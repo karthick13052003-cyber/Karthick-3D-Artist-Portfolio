@@ -243,8 +243,9 @@
               <button class="filter-tab" data-filter="sculpture" type="button">Sculpture</button>
               <button class="filter-tab" data-filter="architecture" type="button">Architecture</button>
               <button class="filter-tab" data-filter="hard-surface" type="button">Hard-Surface</button>
+              <button class="filter-tab" data-filter="video" type="button">Videos</button>
             </div>
-            <button id="openAddProjectBtn" class="add-work-btn" type="button">+ Add Project Image</button>
+            <button id="openAddProjectBtn" class="add-work-btn" type="button">+ Add Image / Video</button>
           </div>
         </div>
 
@@ -465,8 +466,10 @@
     <div class="modal-panel">
       <button id="modalClose" class="modal-close" type="button" aria-label="Close Inspector">✕</button>
       <div class="modal-grid">
-        <div class="modal-media">
+        <div class="modal-media" id="modalMediaBox">
           <img id="modalImg" src="" alt="" />
+          <video id="modalVideo" controls playsinline hidden></video>
+          <iframe id="modalEmbed" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen hidden></iframe>
         </div>
         <div class="modal-content">
           <span id="modalCategory" class="section-kicker"></span>
@@ -489,11 +492,15 @@
       <button id="addProjectClose" class="modal-close" type="button" aria-label="Close Add Project">✕</button>
       <div class="modal-content">
         <span class="section-kicker">ADD TO GALLERY</span>
-        <h3 id="addProjectTitle" class="modal-title">Add Your 3D Project Image</h3>
+        <h3 id="addProjectTitle" class="modal-title">Add Your 3D Image or Video</h3>
         <form id="addProjectForm" class="contact-form">
           <label>
-            <span>Project Image File</span>
-            <input type="file" id="newWorkImageFile" accept="image/*" required />
+            <span>Project Image or Video File (.jpg, .png, .mp4, .webm)</span>
+            <input type="file" id="newWorkImageFile" accept="image/*,video/*" />
+          </label>
+          <label>
+            <span>Or Video Link (YouTube / Vimeo / direct .mp4 URL)</span>
+            <input type="url" id="newWorkVideoUrl" placeholder="https://www.youtube.com/watch?v=... or .mp4 URL" />
           </label>
           <div class="form-row">
             <label>
@@ -506,6 +513,7 @@
                 <option value="sculpture">Sculpture</option>
                 <option value="architecture">Architecture</option>
                 <option value="hard-surface">Hard-Surface</option>
+                <option value="video">3D Animation / Video</option>
               </select>
             </label>
           </div>
