@@ -576,13 +576,54 @@ html[data-theme="studio"] .metric-card strong {
 
 .viewport-stage {
   position: relative;
-  height: 440px;
+  height: 480px;
   background:
-    radial-gradient(circle at 25% 25%, rgba(37, 78, 219, 0.18), transparent 55%),
+    radial-gradient(circle at 25% 25%, rgba(37, 78, 219, 0.2), transparent 55%),
     radial-gradient(circle at 80% 75%, rgba(217, 93, 57, 0.18), transparent 52%),
-    linear-gradient(180deg, #121520 0%, #1b2030 100%);
+    linear-gradient(180deg, #10131e 0%, #191e2e 100%);
   cursor: grab;
   overflow: hidden;
+  transition: background 0.35s ease;
+}
+
+.viewport-stage.theme-ivory {
+  background:
+    radial-gradient(circle at 25% 25%, rgba(200, 150, 62, 0.16), transparent 55%),
+    radial-gradient(circle at 80% 75%, rgba(37, 78, 219, 0.1), transparent 52%),
+    linear-gradient(180deg, #f3ecdf 0%, #e5dac7 100%);
+}
+
+.viewport-stage.theme-blueprint {
+  background:
+    radial-gradient(circle at 50% 45%, rgba(37, 99, 235, 0.24), transparent 62%),
+    linear-gradient(180deg, #09172e 0%, #0d2244 100%);
+}
+
+.viewport-hud-top {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  display: flex;
+  gap: 8px;
+  z-index: 4;
+}
+
+.hud-chip-btn {
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  background: rgba(17, 19, 26, 0.78);
+  color: #f6f2ea;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+}
+
+.hud-chip-btn:hover {
+  border-color: var(--gold);
+  color: var(--gold);
 }
 
 .viewport-stage:active { cursor: grabbing; }

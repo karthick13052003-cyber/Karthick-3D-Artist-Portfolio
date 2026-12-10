@@ -1079,7 +1079,7 @@
     customizerDrawer.hidden = true;
   });
 
-  // ===== REAL-TIME 3D & BINARY .GLB VIEWER ENGINE =====
+  // ===== REAL-TIME 3D & BINARY .GLB VIEWER ENGINE (PRO STUDIO UPGRADE) =====
   const canvas = document.getElementById('studioCanvas');
   const ctx = canvas.getContext('2d');
   const modelViewer = document.getElementById('glbModelViewer');
@@ -1087,6 +1087,10 @@
 
   let activeMeshKey = 'drone';
   let activeShader = 'jewel';
+  let activeStage = 'midnight';
+  let wireOverlay = false;
+  let showGrid = true;
+  let exposure = 1.1;
   let useModelViewer = false;
   let customGlbMesh = null;
   let autoRotate = true;
@@ -1096,6 +1100,8 @@
   let dragging = false;
   let lastX = 0;
   let lastY = 0;
+  let fpsCount = 0;
+  let fpsLastTs = performance.now();
 
   const CLASSIC_FACE_COLORS = [
     [37, 78, 219],   // Cobalt
@@ -1240,12 +1246,19 @@
       }
     }
 
-    // Central fuselage + top canopy + underbelly camera gimbal
-    addBox(0, 0.04, 0, 0.26, 0.11, 0.42, 0);
-    addBox(0, 0.16, -0.02, 0.18, 0.06, 0.26, 0);
-    addBox(0, -0.14, 0.22, 0.11, 0.09, 0.13, 0);
+    // Central fuselage + top canopy + underbelly camera gimbal + lens barrel + landing skids
+    addBox(0, 0.04, 0, 0.26, 0.11, 0.44, 0);
+    addBox(0, 0.16, -0.04, 0.18, 0.06, 0.28, 0);
+    addBox(0, -0.13, 0.22, 0.11, 0.09, 0.13, 0);
+    addBox(0, -0.14, 0.36, 0.07, 0.07, 0.05, 0);
+    addBox(-0.22, -0.22, 0, 0.025, 0.02, 0.38, 0);
+    addBox(0.22, -0.22, 0, 0.025, 0.02, 0.38, 0);
+    addBox(-0.22, -0.1, 0.18, 0.02, 0.11, 0.02, 0);
+    addBox(-0.22, -0.1, -0.18, 0.02, 0.11, 0.02, 0);
+    addBox(0.22, -0.1, 0.18, 0.02, 0.11, 0.02, 0);
+    addBox(0.22, -0.1, -0.18, 0.02, 0.11, 0.02, 0);
 
-    // 4 diagonal arms & rotors
+    // 4 diagonal arms, motor pods, rotors & cross blades
     const mounts = [
       [0.58, 0.08, 0.58, Math.PI * 0.25],
       [-0.58, 0.08, 0.58, -Math.PI * 0.25],
@@ -1255,7 +1268,9 @@
     mounts.forEach(([mx, my, mz, yaw]) => {
       addBox(mx * 0.52, my - 0.02, mz * 0.52, 0.42, 0.035, 0.045, yaw);
       addBox(mx, my + 0.03, mz, 0.07, 0.07, 0.07, 0);
-      addDisc(mx, my + 0.11, mz, 0.32, 0.018, 12);
+      addDisc(mx, my + 0.11, mz, 0.32, 0.014, 14);
+      addBox(mx, my + 0.135, mz, 0.3, 0.008, 0.028, yaw);
+      addBox(mx, my + 0.135, mz, 0.3, 0.008, 0.028, yaw + Math.PI * 0.5);
     });
 
     return { name: 'valkyrie_cinema_drone.glb', verts, faces };
@@ -1522,7 +1537,99 @@
   window.addEventListener('resize', resizeCanvas);
   resizeCanvas();
 
+  function project3DPoint(vx, vy, vz, cosY, sinY, cosX, sinX, cx, cy, scale) {
+    const x1 = vx * cosY - vz * sinY;
+    const z1 = vx * sinY + vz * cosY;
+    const y2 = vy * cosX - z1 * sinX;
+    const z2 = vy * sinX + z1 * cosX;
+    const persp = 3.2 / Math.max(0.6, 3.2 - z2);
+    return {
+      x: x1,
+      y: y2,
+      z: z2,
+      sx: cx + x1 * scale * persp,
+      sy: cy - y2 * scale * persp
+    };
+  }
+
+  function drawStudioGrid(cosY, sinY, cosX, sinX, cx, cy, scale) {
+    const gridColor = activeStage === 'ivory'
+      ? 'rgba(28, 25, 23, 0.14)'
+      : (activeStage === 'blueprint' ? 'rgba(96, 165, 250, 0.25)' : 'rgba(255, 255, 255, 0.12)');
+    const floorY = -0.78;
+    const span = 1.6;
+    const step = 0.32;
+
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = gridColor;
+    for (let g = -span; g <= span + 0.001; g += step) {
+      const a = project3DPoint(g, floorY, -span, cosY, sinY, cosX, sinX, cx, cy, scale);
+      const b = project3DPoint(g, floorY, span, cosY, sinY, cosX, sinX, cx, cy, scale);
+      ctx.beginPath();
+      ctx.moveTo(a.sx, a.sy);
+      ctx.lineTo(b.sx, b.sy);
+      ctx.stroke();
+
+      const c = project3DPoint(-span, floorY, g, cosY, sinY, cosX, sinX, cx, cy, scale);
+      const d = project3DPoint(span, floorY, g, cosY, sinY, cosX, sinX, cx, cy, scale);
+      ctx.beginPath();
+      ctx.moveTo(c.sx, c.sy);
+      ctx.lineTo(d.sx, d.sy);
+      ctx.stroke();
+    }
+
+    // Glowing turntable pedestal ring
+    ctx.beginPath();
+    const ringSegs = 40;
+    for (let i = 0; i <= ringSegs; i++) {
+      const ang = (i / ringSegs) * Math.PI * 2;
+      const p = project3DPoint(Math.cos(ang) * 1.05, floorY, Math.sin(ang) * 1.05, cosY, sinY, cosX, sinX, cx, cy, scale);
+      if (i === 0) ctx.moveTo(p.sx, p.sy);
+      else ctx.lineTo(p.sx, p.sy);
+    }
+    ctx.strokeStyle = activeStage === 'ivory' ? 'rgba(200, 150, 62, 0.55)' : 'rgba(232, 199, 123, 0.45)';
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+  }
+
+  function drawAxisGizmo(cosY, sinY, cosX, sinX) {
+    const gx = 46;
+    const gy = 48;
+    const len = 24;
+    const axes = [
+      { label: 'X', vec: [1, 0, 0], color: '#ef4444' },
+      { label: 'Y', vec: [0, 1, 0], color: '#22c55e' },
+      { label: 'Z', vec: [0, 0, 1], color: '#3b82f6' }
+    ];
+    axes.forEach((ax) => {
+      const x1 = ax.vec[0] * cosY - ax.vec[2] * sinY;
+      const z1 = ax.vec[0] * sinY + ax.vec[2] * cosY;
+      const y2 = ax.vec[1] * cosX - z1 * sinX;
+      const ex = gx + x1 * len;
+      const ey = gy - y2 * len;
+      ctx.beginPath();
+      ctx.moveTo(gx, gy);
+      ctx.lineTo(ex, ey);
+      ctx.strokeStyle = ax.color;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.fillStyle = ax.color;
+      ctx.font = '600 10px "JetBrains Mono", monospace';
+      ctx.fillText(ax.label, ex + 4, ey + 3);
+    });
+  }
+
   function render3DFrame() {
+    fpsCount += 1;
+    const now = performance.now();
+    if (now - fpsLastTs >= 600) {
+      const fps = Math.round((fpsCount * 1000) / (now - fpsLastTs));
+      const fpsEl = document.getElementById('telemetryFps');
+      if (fpsEl) fpsEl.textContent = `${fps} FPS`;
+      fpsCount = 0;
+      fpsLastTs = now;
+    }
+
     if (!useModelViewer) {
       const w = canvas.parentElement.clientWidth;
       const h = canvas.parentElement.clientHeight;
@@ -1534,27 +1641,22 @@
       const cosY = Math.cos(rotY), sinY = Math.sin(rotY);
       const cosX = Math.cos(rotX), sinX = Math.sin(rotX);
       const scale = Math.min(w, h) * 0.34 * zoom;
-      const cx = w * 0.5, cy = h * 0.52;
+      const cx = w * 0.5, cy = h * 0.5;
 
-      const transformed = mesh.verts.map(([vx, vy, vz]) => {
-        const x1 = vx * cosY - vz * sinY;
-        const z1 = vx * sinY + vz * cosY;
-        const y2 = vy * cosX - z1 * sinX;
-        const z2 = vy * sinX + z1 * cosX;
-        const persp = 3.2 / (3.2 - z2);
-        return {
-          x: x1, y: y2, z: z2,
-          sx: cx + x1 * scale * persp,
-          sy: cy - y2 * scale * persp
-        };
-      });
+      if (showGrid) {
+        drawStudioGrid(cosY, sinY, cosX, sinX, cx, cy, scale);
+      }
 
-      const lightDir = [0.45, 0.72, 0.55];
+      const transformed = mesh.verts.map(([vx, vy, vz]) =>
+        project3DPoint(vx, vy, vz, cosY, sinY, cosX, sinX, cx, cy, scale)
+      );
+
+      const lightDir = [0.48, 0.76, 0.55];
       const lLen = Math.hypot(...lightDir);
       const lx = lightDir[0] / lLen, ly = lightDir[1] / lLen, lz = lightDir[2] / lLen;
 
       const drawFaces = [];
-      const maxFacesToDraw = Math.min(mesh.faces.length, 4000);
+      const maxFacesToDraw = Math.min(mesh.faces.length, 4500);
       for (let i = 0; i < maxFacesToDraw; i++) {
         const [ia, ib, ic] = mesh.faces[i];
         const a = transformed[ia], b = transformed[ib], c = transformed[ic];
@@ -1582,29 +1684,34 @@
         ctx.closePath();
 
         if (activeShader === 'wireframe') {
-          ctx.strokeStyle = 'rgba(232, 199, 123, 0.85)';
+          ctx.strokeStyle = activeStage === 'ivory'
+            ? 'rgba(30, 58, 138, 0.85)'
+            : 'rgba(232, 199, 123, 0.85)';
           ctx.lineWidth = 1.1;
           ctx.stroke();
           return;
         }
 
-        const diff = Math.max(0.18, f.nx * lx + f.ny * ly + f.nz * lz);
-        const spec = Math.pow(Math.max(0, f.nz * 0.85 + f.ny * 0.45), 14) * 0.55;
+        const diff = Math.max(0.22, f.nx * lx + f.ny * ly + f.nz * lz) * exposure;
+        const rim = Math.pow(1 - Math.max(0, f.nz), 2.2) * 0.35;
+        const spec = Math.pow(Math.max(0, f.nz * 0.85 + f.ny * 0.45), 14) * 0.55 * exposure;
 
         let base = [215, 198, 174];
         if (activeShader === 'jewel') {
           base = CLASSIC_FACE_COLORS[f.i % CLASSIC_FACE_COLORS.length];
         }
 
-        const r = Math.min(255, Math.round(base[0] * diff + spec * 255));
-        const g = Math.min(255, Math.round(base[1] * diff + spec * 245));
-        const b = Math.min(255, Math.round(base[2] * diff + spec * 220));
+        const r = Math.min(255, Math.round(base[0] * diff + spec * 255 + rim * 90));
+        const g = Math.min(255, Math.round(base[1] * diff + spec * 245 + rim * 140));
+        const b = Math.min(255, Math.round(base[2] * diff + spec * 220 + rim * 240));
         ctx.fillStyle = `rgb(${r}, ${g}, ${b})`;
         ctx.fill();
-        ctx.strokeStyle = 'rgba(255,255,255,0.08)';
-        ctx.lineWidth = 0.6;
+        ctx.strokeStyle = wireOverlay ? 'rgba(232, 199, 123, 0.65)' : 'rgba(255,255,255,0.08)';
+        ctx.lineWidth = wireOverlay ? 0.9 : 0.6;
         ctx.stroke();
       });
+
+      drawAxisGizmo(cosY, sinY, cosX, sinX);
     }
 
     requestAnimationFrame(render3DFrame);
@@ -1626,6 +1733,12 @@
   });
   canvas.addEventListener('pointerup', () => { dragging = false; });
 
+  canvas.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    zoom = Math.max(0.65, Math.min(1.75, zoom - Math.sign(e.deltaY) * 0.06));
+    document.getElementById('zoomSlider').value = zoom.toFixed(2);
+  }, { passive: false });
+
   document.querySelectorAll('[data-mesh]').forEach((btn) => {
     btn.addEventListener('click', () => {
       document.querySelectorAll('[data-mesh]').forEach((b) => b.classList.remove('active'));
@@ -1644,8 +1757,56 @@
     });
   });
 
+  document.querySelectorAll('[data-stage]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-stage]').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      activeStage = btn.dataset.stage;
+      viewportDropZone.classList.remove('theme-midnight', 'theme-ivory', 'theme-blueprint');
+      viewportDropZone.classList.add(`theme-${activeStage}`);
+    });
+  });
+
+  const wireOverlayBtn = document.getElementById('wireOverlayBtn');
+  wireOverlayBtn.addEventListener('click', () => {
+    wireOverlay = !wireOverlay;
+    wireOverlayBtn.classList.toggle('active', wireOverlay);
+    setViewerMode(false);
+  });
+
+  const gridToggleBtn = document.getElementById('gridToggleBtn');
+  gridToggleBtn.addEventListener('click', () => {
+    showGrid = !showGrid;
+    gridToggleBtn.classList.toggle('active', showGrid);
+    gridToggleBtn.textContent = `3D Grid: ${showGrid ? 'ON' : 'OFF'}`;
+  });
+
   document.getElementById('zoomSlider').addEventListener('input', (e) => {
     zoom = parseFloat(e.target.value);
+  });
+
+  document.getElementById('exposureSlider').addEventListener('input', (e) => {
+    exposure = parseFloat(e.target.value);
+    modelViewer.exposure = exposure;
+  });
+
+  document.getElementById('resetCameraBtn').addEventListener('click', () => {
+    rotX = 0.42;
+    rotY = 0.65;
+    zoom = 1.05;
+    document.getElementById('zoomSlider').value = '1.05';
+    if (useModelViewer && typeof modelViewer.resetTurntableRotation === 'function') {
+      modelViewer.cameraOrbit = 'auto auto auto';
+    }
+  });
+
+  document.getElementById('fullscreenViewportBtn').addEventListener('click', () => {
+    const shell = viewportDropZone.closest('.viewport-shell');
+    if (!document.fullscreenElement) {
+      shell?.requestFullscreen?.().catch(() => {});
+    } else {
+      document.exitFullscreen?.().catch(() => {});
+    }
   });
 
   const autoRotateBtn = document.getElementById('autoRotateBtn');

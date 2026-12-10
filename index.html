@@ -171,24 +171,29 @@
               <span class="viewport-file" id="viewportModelTitle">valkyrie_cinema_drone.glb</span>
             </div>
             <div class="viewport-telemetry">
-              <span id="telemetryVerts">VERTS: 42</span>
-              <span id="telemetryFaces">FACES: 80</span>
-              <span id="telemetryMode">ENGINE: 3D STUDIO</span>
+              <span id="telemetryVerts">VERTS: 192</span>
+              <span id="telemetryFaces">FACES: 324</span>
+              <span id="telemetryMode">SHADER: JEWEL</span>
+              <span id="telemetryFps">60 FPS</span>
             </div>
           </div>
 
-          <div class="viewport-stage" id="viewportDropZone">
+          <div class="viewport-stage theme-midnight" id="viewportDropZone">
             <canvas id="studioCanvas" aria-label="Interactive 3D Mesh Viewport"></canvas>
             <model-viewer
               id="glbModelViewer"
               class="glb-model-viewer"
               camera-controls
               auto-rotate
-              shadow-intensity="1"
-              exposure="1.05"
+              shadow-intensity="1.1"
+              exposure="1.1"
               hidden
             ></model-viewer>
-            <div class="viewport-hint" id="viewportHint">Drag to rotate • Scroll or use slider to zoom • Drop any .GLB file here</div>
+            <div class="viewport-hud-top">
+              <button id="resetCameraBtn" class="hud-chip-btn" type="button" title="Reset 3D Camera">↺ Reset View</button>
+              <button id="fullscreenViewportBtn" class="hud-chip-btn" type="button" title="Toggle Fullscreen">⛶ Fullscreen</button>
+            </div>
+            <div class="viewport-hint" id="viewportHint">Drag to orbit • Scroll to zoom • Drop any .GLB / .GLTF file here</div>
           </div>
 
           <div class="viewport-controls">
@@ -208,19 +213,34 @@
             </div>
 
             <div class="control-group">
-              <span class="control-label">Shader Style</span>
+              <span class="control-label">Shader &amp; Overlay</span>
               <div class="pill-group" role="group" aria-label="Select Shader Style">
                 <button class="ctrl-pill active" data-shader="jewel" type="button">Vibrant Jewel</button>
                 <button class="ctrl-pill" data-shader="clay" type="button">Classic Clay</button>
                 <button class="ctrl-pill" data-shader="wireframe" type="button">Wireframe</button>
+                <button class="ctrl-pill" id="wireOverlayBtn" type="button">+ Wire Overlay</button>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <span class="control-label">Studio Stage</span>
+              <div class="pill-group" role="group" aria-label="Select Studio Backdrop">
+                <button class="ctrl-pill active" data-stage="midnight" type="button">Midnight</button>
+                <button class="ctrl-pill" data-stage="ivory" type="button">Gallery Light</button>
+                <button class="ctrl-pill" data-stage="blueprint" type="button">Blueprint</button>
               </div>
             </div>
 
             <div class="control-group control-sliders">
               <label class="slider-wrap">
                 <span>Zoom</span>
-                <input id="zoomSlider" type="range" min="0.65" max="1.65" step="0.05" value="1.05" />
+                <input id="zoomSlider" type="range" min="0.65" max="1.75" step="0.05" value="1.05" />
               </label>
+              <label class="slider-wrap">
+                <span>Light</span>
+                <input id="exposureSlider" type="range" min="0.6" max="1.7" step="0.05" value="1.1" />
+              </label>
+              <button id="gridToggleBtn" class="ctrl-pill active" type="button">3D Grid: ON</button>
               <button id="autoRotateBtn" class="ctrl-pill active" type="button">Auto-Turntable: ON</button>
             </div>
           </div>
