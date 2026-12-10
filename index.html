@@ -466,10 +466,16 @@
     <div class="modal-panel">
       <button id="modalClose" class="modal-close" type="button" aria-label="Close Inspector">✕</button>
       <div class="modal-grid">
-        <div class="modal-media" id="modalMediaBox">
-          <img id="modalImg" src="" alt="" />
-          <video id="modalVideo" controls playsinline hidden></video>
-          <iframe id="modalEmbed" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen hidden></iframe>
+        <div class="modal-media-col">
+          <div class="modal-media" id="modalMediaBox">
+            <img id="modalImg" src="" alt="" />
+            <video id="modalVideo" controls playsinline hidden></video>
+            <iframe id="modalEmbed" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen hidden></iframe>
+            <button id="modalPrevBtn" class="modal-nav-btn modal-prev" type="button" aria-label="Previous Image" hidden>‹</button>
+            <button id="modalNextBtn" class="modal-nav-btn modal-next" type="button" aria-label="Next Image" hidden>›</button>
+            <span id="modalCounter" class="modal-counter" hidden>1 / 1</span>
+          </div>
+          <div id="modalThumbStrip" class="modal-thumb-strip" hidden></div>
         </div>
         <div class="modal-content">
           <span id="modalCategory" class="section-kicker"></span>
@@ -495,8 +501,8 @@
         <h3 id="addProjectTitle" class="modal-title">Add Your 3D Image or Video</h3>
         <form id="addProjectForm" class="contact-form">
           <label>
-            <span>Project Image or Video File (.jpg, .png, .mp4, .webm)</span>
-            <input type="file" id="newWorkImageFile" accept="image/*,video/*" />
+            <span>Project Image(s) or Video File (.jpg, .png, .mp4, .webm)</span>
+            <input type="file" id="newWorkImageFile" accept="image/*,video/*" multiple />
           </label>
           <label>
             <span>Or Video Link (YouTube / Vimeo / direct .mp4 URL)</span>
