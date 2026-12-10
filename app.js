@@ -1,5 +1,5 @@
 (() => {
-  const STORAGE_KEY = 'karthick_3d_portfolio_v9';
+  const STORAGE_KEY = 'karthick_3d_portfolio_v10';
   const DATA = window.PORTFOLIO_DATA || {};
 
   const DEFAULT_PROFILE = DATA.profile || {
@@ -70,14 +70,11 @@
   // ===== ARTIST ADMIN MODE vs PUBLIC CUSTOMER VIEW =====
   function setAdminMode(enabled) {
     document.body.classList.toggle('admin-mode', enabled);
-    const enterBtn = document.getElementById('enterAdminBtn');
-    if (enterBtn) enterBtn.hidden = enabled;
   }
 
   const params = new URLSearchParams(window.location.search);
   setAdminMode(params.get('admin') === '1' || params.get('edit') === '1');
 
-  document.getElementById('enterAdminBtn').addEventListener('click', () => setAdminMode(true));
   document.getElementById('exitAdminBtn').addEventListener('click', () => setAdminMode(false));
   document.getElementById('adminCustomizeBtn').addEventListener('click', () => openCustomizer());
   document.getElementById('exportDataBtn').addEventListener('click', () => {
