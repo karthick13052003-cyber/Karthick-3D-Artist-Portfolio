@@ -918,9 +918,13 @@ model-viewer.glb-model-viewer {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 24px;
+  align-items: stretch;
 }
 
 .work-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
   background: var(--bg-card);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
@@ -941,16 +945,21 @@ model-viewer.glb-model-viewer {
 
 .work-media {
   position: relative;
-  aspect-ratio: 16 / 10;
+  aspect-ratio: 4 / 3;
   overflow: hidden;
-  background: var(--bg-muted);
+  background: radial-gradient(circle at 50% 40%, #1e2438 0%, #0d1018 100%);
+  border-bottom: 1px solid var(--border);
+}
+
+html[data-theme="classic"] .work-media {
+  background: radial-gradient(circle at 50% 40%, #f5efe4 0%, #e5dac7 100%);
 }
 
 .work-media img,
 .work-media video {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
   transition: transform 0.45s ease;
 }
 
@@ -968,19 +977,21 @@ model-viewer.glb-model-viewer {
   border: 1px solid rgba(255, 255, 255, 0.22);
 }
 
-.work-card:hover .work-media img {
-  transform: scale(1.05);
+.work-card:hover .work-media img,
+.work-card:hover .work-media video {
+  transform: scale(1.03);
 }
 
 .work-badge {
   position: absolute;
-  top: 14px;
-  left: 14px;
+  top: 12px;
+  left: 12px;
   padding: 5px 12px;
   border-radius: var(--radius-pill);
   color: #fff;
-  font-size: 0.74rem;
+  font-size: 0.72rem;
   font-weight: 600;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
 }
 
 .badge-cobalt { background: rgba(37, 78, 219, 0.9); }
@@ -989,6 +1000,9 @@ model-viewer.glb-model-viewer {
 .badge-emerald { background: rgba(19, 111, 99, 0.92); }
 
 .work-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
   padding: 20px;
 }
 
@@ -1003,22 +1017,40 @@ model-viewer.glb-model-viewer {
   margin-bottom: 8px;
 }
 
+.work-engine {
+  text-align: right;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
 .work-title {
   font-family: var(--font-serif);
-  font-size: 1.42rem;
-  line-height: 1.18;
+  font-size: 1.38rem;
+  line-height: 1.2;
   margin: 0 0 8px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .work-excerpt {
   font-size: 0.88rem;
   color: var(--ink-soft);
   margin: 0 0 14px;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .work-palette {
   display: flex;
   gap: 8px;
+  margin-top: auto;
+  padding-top: 6px;
 }
 
 .work-palette span {
