@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="classic">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Karthick_MS — Classic 3D Artist Portfolio &amp; GLB Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,700&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <!-- Optional rich PBR GLB viewer when online; falls back automatically to built-in offline binary GLB engine -->
+  <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"></script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="ambient-backdrop" aria-hidden="true">
+    <span class="orb orb-cobalt"></span>
+    <span class="orb orb-terracotta"></span>
+    <span class="orb orb-gold"></span>
+    <span class="orb orb-emerald"></span>
+  </div>
+
+  <!-- Navigation -->
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a href="#top" class="brand" aria-label="Portfolio Home">
+        <span class="brand-seal" aria-hidden="true">◆</span>
+        <span class="brand-text">
+          <span class="brand-name" data-bind="brandName">Karthick_MS</span>
+          <span class="brand-tag" data-bind="roleTag">3D Generalist &amp; 3D Artist</span>
+        </span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="#studio3d">GLB Viewer</a>
+        <a href="#showcase">Projects</a>
+        <a href="#resume-hub">Resume &amp; Links</a>
+        <a href="#craft">Craft</a>
+        <a href="#contact">Contact</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button id="openCustomizerBtn" class="btn btn-outline btn-sm" type="button">Customize All-in-One</button>
+        <button id="themeToggle" class="btn-icon" type="button" title="Switch Gallery Lighting" aria-label="Switch Gallery Lighting">
+          <span class="theme-dot"></span>
+          <span id="themeLabel">Studio Dark</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- HERO SECTION WITH 3D PHOTO FRAME -->
+    <section class="hero section">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="eyebrow-pill">
+            <span class="pill-dot"></span>
+            <span data-bind="availabilityBadge">Classic Elegance • Open for 3D Commissions</span>
+          </div>
+
+          <h1 class="hero-title">
+            Sculpting <span class="italic-accent">Timeless</span><br />
+            Worlds in <span class="gradient-classic">Vibrant 3D</span>
+          </h1>
+
+          <p class="hero-subtitle" data-bind="heroBio">
+            Creative and detail-oriented 3D Generalist with 3+ years of experience in 3D modeling,
+            texturing, realistic rendering, and cinematic lighting using Blender, ZBrush, Substance Painter, Photoshop, and Unreal Engine 5.
+          </p>
+
+          <div class="hero-cta-row">
+            <a href="#showcase" class="btn btn-primary">View 3D Projects</a>
+            <a href="#studio3d" class="btn btn-outline">Open GLB Viewer</a>
+            <a href="#resume-hub" class="btn btn-outline">Resume &amp; Links</a>
+          </div>
+
+          <div class="hero-metrics">
+            <div class="metric-card">
+              <strong>3+ Yrs</strong>
+              <span>3D Generalist Experience</span>
+            </div>
+            <div class="metric-card">
+              <strong>GLB / UE5</strong>
+              <span>Real-World &amp; Real-Time</span>
+            </div>
+            <div class="metric-card">
+              <strong>VFX • Lookdev</strong>
+              <span>Modeling to Post-Production</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3D PARALLAX ARTIST PORTRAIT STAGE -->
+        <div class="hero-stage">
+          <div class="portrait-3d-wrap" id="portrait3dCard">
+            <div class="portrait-frame-outer">
+              <div class="portrait-frame-mat">
+                <div class="portrait-media">
+                  <img
+                    id="artistPhotoImg"
+                    src="assets/artist-portrait.jpg"
+                    alt="Portrait of the 3D Artist"
+                  />
+                  <div class="portrait-sheen" aria-hidden="true"></div>
+                </div>
+              </div>
+
+              <div class="portrait-plaque">
+                <div>
+                  <span class="plaque-title" data-bind="artistName">Karthick_MS</span>
+                  <span class="plaque-role" data-bind="roleTag">3D Generalist &amp; 3D Artist</span>
+                </div>
+                <label class="photo-upload-btn" title="Upload your own portrait photo">
+                  <input type="file" id="photoUploadInput" accept="image/*" hidden />
+                  <span>Change Photo</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="float-badge badge-top-left">
+              <span class="swatch swatch-cobalt"></span>
+              <span>Blender • ZBrush • Substance • UE5</span>
+            </div>
+            <div class="float-badge badge-bottom-right">
+              <span class="swatch swatch-gold"></span>
+              <span>All-in-One 3D Showcase</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- COLORFUL CLASSIC RIBBON -->
+    <div class="classic-ribbon" aria-hidden="true">
+      <div class="ribbon-track">
+        <span>◆ DIGITAL SCULPTING</span>
+        <span>◆ INTERACTIVE GLB VIEWER</span>
+        <span>◆ ARCHITECTURAL VISUALIZATION</span>
+        <span>◆ HARD-SURFACE MODELING</span>
+        <span>◆ ALL-IN-ONE PORTFOLIO &amp; RESUME</span>
+        <span>◆ COLORFUL CLASSIC LOOKDEV</span>
+        <span>◆ DIGITAL SCULPTING</span>
+        <span>◆ INTERACTIVE GLB VIEWER</span>
+        <span>◆ ARCHITECTURAL VISUALIZATION</span>
+        <span>◆ HARD-SURFACE MODELING</span>
+      </div>
+    </div>
+
+    <!-- INTERACTIVE GLB + 3D STUDIO VIEWPORT -->
+    <section id="studio3d" class="section studio-section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-kicker">INTERACTIVE .GLB &amp; 3D TURNTABLE</span>
+            <h2 class="section-title">Live <span class="italic-accent">GLB Model</span> Viewer</h2>
+          </div>
+          <p class="section-desc">
+            Inspect built-in 3D geometry or drag &amp; drop any <strong>.glb / .gltf</strong> file from your computer to orbit, zoom, and switch shaders in real time.
+          </p>
+        </div>
+
+        <div class="viewport-shell">
+          <div class="viewport-topbar">
+            <div class="viewport-leds">
+              <span class="led led-coral"></span>
+              <span class="led led-gold"></span>
+              <span class="led led-emerald"></span>
+              <span class="viewport-file" id="viewportModelTitle">valkyrie_cinema_drone.glb</span>
+            </div>
+            <div class="viewport-telemetry">
+              <span id="telemetryVerts">VERTS: 42</span>
+              <span id="telemetryFaces">FACES: 80</span>
+              <span id="telemetryMode">ENGINE: 3D STUDIO</span>
+            </div>
+          </div>
+
+          <div class="viewport-stage" id="viewportDropZone">
+            <canvas id="studioCanvas" aria-label="Interactive 3D Mesh Viewport"></canvas>
+            <model-viewer
+              id="glbModelViewer"
+              class="glb-model-viewer"
+              camera-controls
+              auto-rotate
+              shadow-intensity="1"
+              exposure="1.05"
+              hidden
+            ></model-viewer>
+            <div class="viewport-hint" id="viewportHint">Drag to rotate • Scroll or use slider to zoom • Drop any .GLB file here</div>
+          </div>
+
+          <div class="viewport-controls">
+            <div class="control-group">
+              <span class="control-label">Sample Models &amp; Upload</span>
+              <div class="pill-group" role="group" aria-label="Select 3D Mesh">
+                <button class="ctrl-pill active" data-mesh="drone" type="button">Cinema Drone</button>
+                <button class="ctrl-pill" data-mesh="gem" type="button">Jewel Polyhedron</button>
+                <button class="ctrl-pill" data-mesh="torus" type="button">Classic Torus</button>
+                <button class="ctrl-pill" data-mesh="monolith" type="button">Arch Obelisk</button>
+                <button class="ctrl-pill" id="loadSampleGlbBtn" type="button">Sample Drone .GLB</button>
+                <label class="ctrl-pill glb-upload-pill" title="Upload a .glb or .gltf file from your device">
+                  <input type="file" id="glbUploadInput" accept=".glb,.gltf" hidden />
+                  <span>+ Upload .GLB</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <span class="control-label">Shader Style</span>
+              <div class="pill-group" role="group" aria-label="Select Shader Style">
+                <button class="ctrl-pill active" data-shader="jewel" type="button">Vibrant Jewel</button>
+                <button class="ctrl-pill" data-shader="clay" type="button">Classic Clay</button>
+                <button class="ctrl-pill" data-shader="wireframe" type="button">Wireframe</button>
+              </div>
+            </div>
+
+            <div class="control-group control-sliders">
+              <label class="slider-wrap">
+                <span>Zoom</span>
+                <input id="zoomSlider" type="range" min="0.65" max="1.65" step="0.05" value="1.05" />
+              </label>
+              <button id="autoRotateBtn" class="ctrl-pill active" type="button">Auto-Turntable: ON</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3D PORTFOLIO GALLERY SHOWCASE -->
+    <section id="showcase" class="section showcase-section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-kicker">PROJECT IMAGES &amp; RENDERS</span>
+            <h2 class="section-title">Featured <span class="italic-accent">3D Projects</span></h2>
+          </div>
+
+          <div class="showcase-toolbar">
+            <div class="filter-tabs" role="tablist" aria-label="Filter 3D Works">
+              <button class="filter-tab active" data-filter="all" type="button">All Works</button>
+              <button class="filter-tab" data-filter="sculpture" type="button">Sculpture</button>
+              <button class="filter-tab" data-filter="architecture" type="button">Architecture</button>
+              <button class="filter-tab" data-filter="hard-surface" type="button">Hard-Surface</button>
+            </div>
+            <button id="openAddProjectBtn" class="add-work-btn" type="button">+ Add Project Image</button>
+          </div>
+        </div>
+
+        <div class="works-grid" id="worksGrid"></div>
+      </div>
+    </section>
+
+    <!-- ALL-IN-ONE RESUME & EXTERNAL PORTFOLIO LINKS HUB -->
+    <section id="resume-hub" class="section resume-section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-kicker">ALL-IN-ONE CAREER HUB</span>
+            <h2 class="section-title">Resume &amp; <span class="italic-accent">Portfolio Links</span></h2>
+          </div>
+          <p class="section-desc">
+            Attach your PDF resume, showcase your experience highlights, and organize all your external portfolio websites and social links in one place.
+          </p>
+        </div>
+
+        <div class="hub-grid">
+          <!-- Resume Card -->
+          <div class="hub-card resume-card">
+            <div class="hub-card-head">
+              <div>
+                <span class="section-kicker">CURRICULUM VITAE</span>
+                <h3>Artist Resume</h3>
+              </div>
+              <label class="ctrl-pill glb-upload-pill" title="Upload PDF Resume">
+                <input type="file" id="resumeUploadInput" accept=".pdf,.doc,.docx,image/*" hidden />
+                <span>+ Upload Resume</span>
+              </label>
+            </div>
+
+            <div class="resume-status-box">
+              <div>
+                <strong id="resumeFileName">Attached: Karthick_MS_Resume.jpg</strong>
+                <p id="resumeSummaryText" class="resume-summary">
+                  Creative and detail-oriented 3D Generalist with 3+ years of experience in 3D modeling, texturing, realistic rendering, and cinematic lighting. Skilled in Blender, ZBrush, Substance Painter, Photoshop, and Unreal Engine 5.
+                </p>
+              </div>
+              <div class="resume-btn-row">
+                <button id="previewResumeBtn" class="btn btn-outline btn-sm" type="button">Preview Resume</button>
+                <a id="downloadResumeLink" class="btn btn-primary btn-sm" href="assets/karthick-resume.jpg" download="Karthick_MS_Resume.jpg">Download Resume</a>
+              </div>
+            </div>
+
+            <div class="about-timeline">
+              <div class="timeline-item">
+                <span class="timeline-year">Present • Thanjavur, Tamilnadu</span>
+                <h4>3D Artist — Uriel Enterprises</h4>
+                <p>Creating high-quality 3D assets, real-world renders, and cinematic lighting visuals.</p>
+              </div>
+              <div class="timeline-item">
+                <span class="timeline-year">4 Months • Delhi / West Bengal</span>
+                <h4>Freelance 3D Artist — Multiple Companies</h4>
+                <p>Delivered custom 3D modeling, texturing, animation, and post-production workflows.</p>
+              </div>
+              <div class="timeline-item">
+                <span class="timeline-year">2 Years 3 Months • Trichy, Tamilnadu</span>
+                <h4>3D Artist — Clover Design Group (ID: CDG0154)</h4>
+                <p>Built immersive 3D environments, realistic renders, and VFX-ready assets.</p>
+              </div>
+              <div class="timeline-item">
+                <span class="timeline-year">Apr 2023 • Jul 2014</span>
+                <h4>Education &amp; Certifications</h4>
+                <p>Diploma in Electrical and Electronics Engineering (Apr 2023) • Diploma in MS-Office, India (2014).</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- External Portfolio Websites & Links Card -->
+          <div class="hub-card links-card">
+            <div class="hub-card-head">
+              <div>
+                <span class="section-kicker">PORTFOLIO WEBSITES &amp; PROFILES</span>
+                <h3>External Links Hub</h3>
+              </div>
+              <button id="toggleAddLinkBtn" class="add-work-btn" type="button">+ Add Website Link</button>
+            </div>
+
+            <form id="quickAddLinkForm" class="quick-link-form" hidden>
+              <input type="text" id="newLinkTitle" placeholder="Platform / Site Name (e.g. ArtStation)" required />
+              <input type="url" id="newLinkUrl" placeholder="https://artstation.com/yourhandle" required />
+              <input type="text" id="newLinkTag" placeholder="Short tag (e.g. 3D Renders)" />
+              <button type="submit" class="btn btn-primary btn-sm">Save Link</button>
+            </form>
+
+            <div class="links-hub-grid" id="externalLinksGrid"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CRAFT & PIPELINE -->
+    <section id="craft" class="section craft-section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-kicker">DISCIPLINES &amp; PIPELINE</span>
+            <h2 class="section-title">Classic Artistry, <span class="italic-accent">Modern Tooling</span></h2>
+          </div>
+        </div>
+
+        <div class="craft-grid">
+          <div class="craft-card accent-cobalt tilt-card">
+            <span class="craft-num">01</span>
+            <h3>3D Modeling &amp; Sculpting</h3>
+            <p>Detailed hard-surface props, drones, environments, and organic sculpts built with clean topology.</p>
+            <span class="craft-tags">Blender • ZBrush • Animation</span>
+          </div>
+
+          <div class="craft-card accent-terracotta tilt-card">
+            <span class="craft-num">02</span>
+            <h3>Texturing &amp; Lookdev</h3>
+            <p>PBR surface authoring, layered materials, and crisp texture workflows for photorealistic assets.</p>
+            <span class="craft-tags">Substance Painter • Photoshop</span>
+          </div>
+
+          <div class="craft-card accent-emerald tilt-card">
+            <span class="craft-num">03</span>
+            <h3>Real-World &amp; UE5 Renders</h3>
+            <p>Immersive scenes, real-time Unreal Engine 5 environments, and interactive GLB showcase builds.</p>
+            <span class="craft-tags">Unreal Engine 5 • Realworld Rendering</span>
+          </div>
+
+          <div class="craft-card accent-gold tilt-card">
+            <span class="craft-num">04</span>
+            <h3>Cinematic Lighting &amp; VFX</h3>
+            <p>Atmospheric studio lighting, VFX integration, and polished post-production visual finishing.</p>
+            <span class="craft-tags">Cinematic Lighting • VFX • Post Production</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTACT & EMAIL DETAILS SECTION (BOTTOM) -->
+    <section id="contact" class="section contact-section">
+      <div class="container contact-card">
+        <div class="contact-info">
+          <span class="section-kicker">DIRECT CONTACT &amp; EMAIL</span>
+          <h2 class="section-title">Let's Create Something <span class="italic-accent">Extraordinary</span></h2>
+          <p>
+            Reach out directly via email or phone for freelance 3D art direction, GLB product visualization, sculpture commissions, or studio collaborations.
+          </p>
+
+          <div class="contact-details-list">
+            <div class="contact-detail-item">
+              <div>
+                <span class="contact-detail-label">Email Address</span>
+                <a id="contactEmailLink" href="mailto:karthick9159093247@gmail.com" class="contact-detail-value" data-bind="contactEmail">karthick9159093247@gmail.com</a>
+              </div>
+              <button class="copy-mini-btn" type="button" data-copy-target="contactEmailLink">Copy</button>
+            </div>
+
+            <div class="contact-detail-item">
+              <div>
+                <span class="contact-detail-label">Phone / WhatsApp</span>
+                <a id="contactPhoneLink" href="tel:+919159093247" class="contact-detail-value" data-bind="contactPhone">+91 9159093247</a>
+              </div>
+              <button class="copy-mini-btn" type="button" data-copy-target="contactPhoneLink">Copy</button>
+            </div>
+
+            <div class="contact-detail-item">
+              <div>
+                <span class="contact-detail-label">Studio Location</span>
+                <span class="contact-detail-value" data-bind="contactLocation">Tiruchirappalli, Tamilnadu, India - 621214</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="social-links" id="contactSocialPills"></div>
+        </div>
+
+        <form id="commissionForm" class="contact-form" action="https://formsubmit.co/karthick9159093247@gmail.com" method="POST">
+          <input type="hidden" name="_subject" value="New 3D Portfolio Inquiry — Karthick_MS" />
+          <input type="hidden" name="_template" value="table" />
+          <input type="hidden" name="_captcha" value="false" />
+          <div class="form-row">
+            <label>
+              <span>Your Name</span>
+              <input type="text" name="name" placeholder="e.g. Ananya Rao" required />
+            </label>
+            <label>
+              <span>Email Address</span>
+              <input type="email" name="email" placeholder="you@studio.com" required />
+            </label>
+          </div>
+          <label>
+            <span>Project Type</span>
+            <select name="projectType">
+              <option>3D Sculpture / Character</option>
+              <option>Architectural Visualization</option>
+              <option>Hard-Surface / Product GLB</option>
+              <option>Interactive 3D Website</option>
+            </select>
+          </label>
+          <label>
+            <span>Vision &amp; Timeline</span>
+            <textarea name="message" rows="3" placeholder="Tell me about your concept, references, and target launch..." required></textarea>
+          </label>
+          <button type="submit" class="btn btn-primary btn-full">Send Commission Inquiry</button>
+          <p id="formFeedback" class="form-feedback" aria-live="polite"></p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>© 2026 <span data-bind="brandName">Karthick_MS</span> — Classic 3D Artist Portfolio</span>
+      <span>All customizations save automatically in your browser (localStorage).</span>
+    </div>
+  </footer>
+
+  <!-- WORK INSPECTOR MODAL -->
+  <div id="workModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-panel">
+      <button id="modalClose" class="modal-close" type="button" aria-label="Close Inspector">✕</button>
+      <div class="modal-grid">
+        <div class="modal-media">
+          <img id="modalImg" src="" alt="" />
+        </div>
+        <div class="modal-content">
+          <span id="modalCategory" class="section-kicker"></span>
+          <h3 id="modalTitle" class="modal-title"></h3>
+          <p id="modalDesc" class="modal-desc"></p>
+          <dl class="modal-specs" id="modalSpecs"></dl>
+          <div class="modal-actions">
+            <a id="modalExternalLink" href="#contact" target="_blank" rel="noopener" class="btn btn-outline" hidden>Open Project Link</a>
+            <a href="#contact" id="modalCommissionBtn" class="btn btn-primary">Commission Similar Style</a>
+            <button id="modalDeleteWorkBtn" class="btn btn-outline" type="button" hidden>Remove Project</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADD PROJECT IMAGE MODAL -->
+  <div id="addProjectModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="addProjectTitle">
+    <div class="modal-panel modal-panel-sm">
+      <button id="addProjectClose" class="modal-close" type="button" aria-label="Close Add Project">✕</button>
+      <div class="modal-content">
+        <span class="section-kicker">ADD TO GALLERY</span>
+        <h3 id="addProjectTitle" class="modal-title">Add Your 3D Project Image</h3>
+        <form id="addProjectForm" class="contact-form">
+          <label>
+            <span>Project Image File</span>
+            <input type="file" id="newWorkImageFile" accept="image/*" required />
+          </label>
+          <div class="form-row">
+            <label>
+              <span>Project Title</span>
+              <input type="text" id="newWorkTitle" placeholder="e.g. Royal Temple Gate" required />
+            </label>
+            <label>
+              <span>Category</span>
+              <select id="newWorkCategory">
+                <option value="sculpture">Sculpture</option>
+                <option value="architecture">Architecture</option>
+                <option value="hard-surface">Hard-Surface</option>
+              </select>
+            </label>
+          </div>
+          <div class="form-row">
+            <label>
+              <span>Software / Render Engine</span>
+              <input type="text" id="newWorkEngine" placeholder="Blender • Cycles" required />
+            </label>
+            <label>
+              <span>Year</span>
+              <input type="text" id="newWorkYear" value="2026" required />
+            </label>
+          </div>
+          <label>
+            <span>External Project URL (optional)</span>
+            <input type="url" id="newWorkUrl" placeholder="https://artstation.com/artwork/..." />
+          </label>
+          <label>
+            <span>Description</span>
+            <textarea id="newWorkDesc" rows="2" placeholder="Describe the modeling, shaders, and lighting..." required></textarea>
+          </label>
+          <button type="submit" class="btn btn-primary btn-full">Publish to Portfolio</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESUME PREVIEW MODAL -->
+  <div id="resumeModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="resumeModalTitle">
+    <div class="modal-panel modal-panel-lg">
+      <button id="resumeModalClose" class="modal-close" type="button" aria-label="Close Resume Preview">✕</button>
+      <div class="modal-content">
+        <span class="section-kicker">RESUME PREVIEW</span>
+        <h3 id="resumeModalTitle" class="modal-title">Artist Resume</h3>
+        <div id="resumePreviewContainer" class="resume-preview-frame"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ALL-IN-ONE CUSTOMIZE STUDIO DRAWER -->
+  <div id="customizerDrawer" class="drawer-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="customizerTitle">
+    <aside class="drawer-panel">
+      <div class="drawer-head">
+        <div>
+          <span class="section-kicker">ALL-IN-ONE PORTFOLIO BUILDER</span>
+          <h3 id="customizerTitle">Customize Your Portfolio</h3>
+        </div>
+        <button id="closeCustomizerBtn" class="modal-close static-close" type="button" aria-label="Close Customizer">✕</button>
+      </div>
+
+      <form id="customizerForm" class="drawer-body">
+        <label>
+          <span>Studio / Brand Name</span>
+          <input type="text" id="custBrandName" />
+        </label>
+        <label>
+          <span>Artist Display Name</span>
+          <input type="text" id="custArtistName" />
+        </label>
+        <label>
+          <span>Role / Tagline</span>
+          <input type="text" id="custRoleTag" />
+        </label>
+        <label>
+          <span>Hero Bio</span>
+          <textarea id="custHeroBio" rows="3"></textarea>
+        </label>
+        <label>
+          <span>Contact Email</span>
+          <input type="email" id="custEmail" />
+        </label>
+        <label>
+          <span>Phone / WhatsApp</span>
+          <input type="text" id="custPhone" />
+        </label>
+        <label>
+          <span>Studio Location</span>
+          <input type="text" id="custLocation" />
+        </label>
+        <label>
+          <span>Resume Summary</span>
+          <textarea id="custResumeSummary" rows="2"></textarea>
+        </label>
+
+        <div class="drawer-actions">
+          <button type="submit" class="btn btn-primary btn-full">Save Changes</button>
+          <button type="button" id="resetPortfolioBtn" class="btn btn-outline btn-full">Reset All Customizations</button>
+        </div>
+      </form>
+    </aside>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
