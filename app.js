@@ -1,5 +1,5 @@
 (() => {
-  const STORAGE_KEY = 'karthick_3d_portfolio_v6';
+  const STORAGE_KEY = 'karthick_3d_portfolio_v7';
 
   const DEFAULT_PROFILE = {
     brandName: 'Karthick_MS',
@@ -60,6 +60,7 @@
       lighting: 'Lumen GI & Atmospheric Fog',
       desc: 'A Nordic harbor town frozen in time, built entirely in Unreal Engine 5—featuring modular layout, lantern street lighting, snow scatter, and the golden antler skull relic.',
       image: 'assets/proj-the-relic.jpg',
+      video: 'assets/proj-the-relic.mp4',
       url: 'https://www.linkedin.com/feed/update/urn:li:activity:7452269358480904192/',
       palette: ['#1E3A8A', '#C8963E', '#0F172A', '#136F63'],
       custom: false
@@ -77,6 +78,7 @@
       lighting: 'Winter Night Mood & Lantern Glow',
       desc: 'Cinematic real-time Nordic harbor environment crafted to tell a story through weathered wood, lantern glow, and snow-dusted rooftops.',
       image: 'assets/proj-frozen-docks.jpg',
+      video: 'assets/proj-frozen-docks.mp4',
       url: 'https://www.linkedin.com/feed/update/urn:li:activity:7451847029766402048/',
       palette: ['#254EDB', '#C8963E', '#136F63', '#D95D39'],
       custom: false
@@ -142,6 +144,7 @@
       lighting: 'Cinematic Rim Lighting',
       desc: 'Realistic 3D animation project crafted for ArtStation showcase, combining detailed hard-surface modeling, lookdev, and motion.',
       image: 'assets/proj-artstation-anim.jpg',
+      video: 'assets/proj-artstation-anim.mp4',
       url: 'https://www.linkedin.com/feed/update/urn:li:activity:7378257719427854336/',
       palette: ['#136F63', '#C8963E', '#254EDB', '#1C1917'],
       custom: false
@@ -395,7 +398,7 @@
         .join('');
 
       const mediaHtml = work.video
-        ? `<video src="${work.video}" muted loop playsinline preload="metadata"></video><span class="work-play-pill">▶ PLAY VIDEO</span>`
+        ? `<video src="${work.video}" poster="${work.image || ''}" muted loop playsinline preload="metadata"></video><span class="work-play-pill">▶ PLAY VIDEO</span>`
         : `<img src="${work.image || 'assets/work-drone.jpg'}" alt="${escapeHtml(work.title)}" />${hasVideo ? '<span class="work-play-pill">▶ VIDEO</span>' : ''}`;
 
       card.innerHTML = `
@@ -466,7 +469,10 @@
     const embedUrl = toEmbedUrl(work.videoUrl);
     if (work.video || (work.videoUrl && /\.(mp4|webm|mov|ogg)(\?.*)?$/i.test(work.videoUrl))) {
       modalVideoEl.src = work.video || work.videoUrl;
+      modalVideoEl.poster = work.image || '';
+      modalVideoEl.autoplay = true;
       modalVideoEl.hidden = false;
+      modalVideoEl.play().catch(() => {});
     } else if (embedUrl) {
       modalEmbedEl.src = embedUrl;
       modalEmbedEl.hidden = false;
