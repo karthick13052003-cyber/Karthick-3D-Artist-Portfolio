@@ -769,6 +769,7 @@
         body: JSON.stringify({
           name: senderName,
           email: senderEmail,
+          _replyto: senderEmail,
           projectType,
           message,
           _subject: `New 3D Portfolio Inquiry from ${senderName} — Karthick_MS`,
@@ -778,11 +779,15 @@
       });
 
       const result = await response.json().catch(() => ({}));
+      const msgLower = String(result.message || '').toLowerCase();
       if (response.ok && (result.success === true || result.success === 'true')) {
-        feedback.textContent = `Message sent directly to ${targetEmail}! (First-time setup: check your Gmail inbox once to click Activate Form.)`;
+        feedback.textContent = `Message sent directly to ${targetEmail}!`;
+        form.reset();
+      } else if (response.ok && msgLower.includes('activat')) {
+        feedback.textContent = `Activation email sent to ${targetEmail}! Open Gmail and click "Activate Form" once to receive all inquiries directly.`;
         form.reset();
       } else {
-        throw new Error(result.message || 'Email relay pending activation');
+        throw new Error(result.message || 'Email relay unavailable');
       }
     } catch {
       const subject = encodeURIComponent(`3D Commission Inquiry (${projectType}) from ${senderName}`);
