@@ -42,7 +42,7 @@
       </nav>
 
       <div class="nav-actions">
-        <button id="openCustomizerBtn" class="btn btn-outline btn-sm" type="button">Customize All-in-One</button>
+        <button id="openCustomizerBtn" class="btn btn-outline btn-sm admin-only" type="button">Customize All-in-One</button>
         <button id="themeToggle" class="btn-icon" type="button" title="Switch Gallery Lighting" aria-label="Switch Gallery Lighting">
           <span class="theme-dot"></span>
           <span id="themeLabel">Classic Ivory</span>
@@ -113,7 +113,7 @@
                   <span class="plaque-title" data-bind="artistName">Karthick_MS</span>
                   <span class="plaque-role" data-bind="roleTag">3D Generalist &amp; 3D Artist</span>
                 </div>
-                <label class="photo-upload-btn" title="Upload your own portrait photo">
+                <label class="photo-upload-btn admin-only" title="Upload your own portrait photo">
                   <input type="file" id="photoUploadInput" accept="image/*" hidden />
                   <span>Change Photo</span>
                 </label>
@@ -265,7 +265,7 @@
               <button class="filter-tab" data-filter="hard-surface" type="button">Hard-Surface</button>
               <button class="filter-tab" data-filter="video" type="button">Videos</button>
             </div>
-            <button id="openAddProjectBtn" class="add-work-btn" type="button">+ Add Image / Video</button>
+            <button id="openAddProjectBtn" class="add-work-btn admin-only" type="button">+ Add Image / Video</button>
           </div>
         </div>
 
@@ -294,7 +294,7 @@
                 <span class="section-kicker">CURRICULUM VITAE</span>
                 <h3>Artist Resume</h3>
               </div>
-              <label class="ctrl-pill glb-upload-pill" title="Upload PDF Resume">
+              <label class="ctrl-pill glb-upload-pill admin-only" title="Upload PDF Resume">
                 <input type="file" id="resumeUploadInput" accept=".pdf,.doc,.docx,image/*" hidden />
                 <span>+ Upload Resume</span>
               </label>
@@ -313,28 +313,11 @@
               </div>
             </div>
 
-            <div class="about-timeline">
-              <div class="timeline-item">
-                <span class="timeline-year">Present • Thanjavur, Tamilnadu</span>
-                <h4>3D Artist — Uriel Enterprises</h4>
-                <p>Creating high-quality 3D assets, real-world renders, and cinematic lighting visuals.</p>
-              </div>
-              <div class="timeline-item">
-                <span class="timeline-year">2 Years • Delhi / West Bengal</span>
-                <h4>Freelance 3D Artist — Multiple Companies</h4>
-                <p>Delivered custom 3D modeling, texturing, animation, and post-production workflows.</p>
-              </div>
-              <div class="timeline-item">
-                <span class="timeline-year">2 Years 3 Months • Trichy, Tamilnadu</span>
-                <h4>3D Artist — Clover Design Group (ID: CDG0154)</h4>
-                <p>Built immersive 3D environments, realistic renders, and VFX-ready assets.</p>
-              </div>
-              <div class="timeline-item">
-                <span class="timeline-year">Apr 2023 • Jul 2014</span>
-                <h4>Education &amp; Certifications</h4>
-                <p>Diploma in Electrical and Electronics Engineering (Apr 2023) • Diploma in MS-Office, India (2014).</p>
-              </div>
+            <div class="timeline-header-row admin-only">
+              <span class="control-label">Experience &amp; Education</span>
+              <button id="openAddExpBtn" class="add-work-btn btn-sm" type="button">+ Add Experience</button>
             </div>
+            <div class="about-timeline" id="experienceTimeline"></div>
           </div>
 
           <!-- External Portfolio Websites & Links Card -->
@@ -344,10 +327,10 @@
                 <span class="section-kicker">PORTFOLIO WEBSITES &amp; PROFILES</span>
                 <h3>External Links Hub</h3>
               </div>
-              <button id="toggleAddLinkBtn" class="add-work-btn" type="button">+ Add Website Link</button>
+              <button id="toggleAddLinkBtn" class="add-work-btn admin-only" type="button">+ Add Website Link</button>
             </div>
 
-            <form id="quickAddLinkForm" class="quick-link-form" hidden>
+            <form id="quickAddLinkForm" class="quick-link-form admin-only" hidden>
               <input type="text" id="newLinkTitle" placeholder="Platform / Site Name (e.g. ArtStation)" required />
               <input type="url" id="newLinkUrl" placeholder="https://artstation.com/yourhandle" required />
               <input type="text" id="newLinkTag" placeholder="Short tag (e.g. 3D Renders)" />
@@ -477,9 +460,22 @@
   <footer class="site-footer">
     <div class="container footer-inner">
       <span>© 2026 <span data-bind="brandName">Karthick_MS</span> — Classic 3D Artist Portfolio</span>
-      <span>All customizations save automatically in your browser (localStorage).</span>
+      <button id="enterAdminBtn" class="footer-admin-link" type="button">⚙ Artist Edit Mode</button>
     </div>
   </footer>
+
+  <!-- FLOATING ARTIST ADMIN BAR (Visible only in Admin Mode) -->
+  <div id="adminFloatingBar" class="admin-floating-bar admin-only" role="region" aria-label="Artist Edit Controls">
+    <div class="admin-bar-status">
+      <span class="pill-dot"></span>
+      <span>Artist Edit Mode Active</span>
+    </div>
+    <div class="admin-bar-actions">
+      <button id="adminCustomizeBtn" class="btn btn-outline btn-sm" type="button">Edit Profile &amp; Contact</button>
+      <button id="exportDataBtn" class="btn btn-primary btn-sm" type="button">Export Final portfolio-data.js</button>
+      <button id="exitAdminBtn" class="btn btn-outline btn-sm" type="button">Preview as Customer</button>
+    </div>
+  </div>
 
   <!-- WORK INSPECTOR MODAL -->
   <div id="workModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="modalTitle">
@@ -505,23 +501,25 @@
           <div class="modal-actions">
             <a id="modalExternalLink" href="#contact" target="_blank" rel="noopener" class="btn btn-outline" hidden>Open Project Link</a>
             <a href="#contact" id="modalCommissionBtn" class="btn btn-primary">Commission Similar Style</a>
-            <button id="modalDeleteWorkBtn" class="btn btn-outline" type="button" hidden>Remove Project</button>
+            <button id="modalEditWorkBtn" class="btn btn-outline admin-only" type="button">Edit Project</button>
+            <button id="modalDeleteWorkBtn" class="btn btn-outline admin-only" type="button">Delete Project</button>
           </div>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- ADD PROJECT IMAGE MODAL -->
+  <!-- ADD / EDIT PROJECT IMAGE OR VIDEO MODAL -->
   <div id="addProjectModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="addProjectTitle">
     <div class="modal-panel modal-panel-sm">
-      <button id="addProjectClose" class="modal-close" type="button" aria-label="Close Add Project">✕</button>
+      <button id="addProjectClose" class="modal-close" type="button" aria-label="Close Project Editor">✕</button>
       <div class="modal-content">
-        <span class="section-kicker">ADD TO GALLERY</span>
+        <span class="section-kicker" id="projectEditorKicker">ADD TO GALLERY</span>
         <h3 id="addProjectTitle" class="modal-title">Add Your 3D Image or Video</h3>
         <form id="addProjectForm" class="contact-form">
+          <div id="existingImagesEditor" class="existing-media-strip" hidden></div>
           <label>
-            <span>Project Image(s) or Video File (.jpg, .png, .mp4, .webm)</span>
+            <span>Add Image(s) or Video File (.jpg, .png, .mp4, .webm)</span>
             <input type="file" id="newWorkImageFile" accept="image/*,video/*" multiple />
           </label>
           <label>
@@ -555,13 +553,39 @@
           </div>
           <label>
             <span>External Project URL (optional)</span>
-            <input type="url" id="newWorkUrl" placeholder="https://artstation.com/artwork/..." />
+            <input type="url" id="newWorkUrl" placeholder="https://ms_karthick.artstation.com/..." />
           </label>
           <label>
             <span>Description</span>
             <textarea id="newWorkDesc" rows="2" placeholder="Describe the modeling, shaders, and lighting..." required></textarea>
           </label>
-          <button type="submit" class="btn btn-primary btn-full">Publish to Portfolio</button>
+          <button type="submit" id="saveProjectSubmitBtn" class="btn btn-primary btn-full">Publish to Portfolio</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADD / EDIT EXPERIENCE TIMELINE MODAL -->
+  <div id="expModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="expModalTitle">
+    <div class="modal-panel modal-panel-sm">
+      <button id="expModalClose" class="modal-close" type="button" aria-label="Close Experience Editor">✕</button>
+      <div class="modal-content">
+        <span class="section-kicker">TIMELINE ITEM</span>
+        <h3 id="expModalTitle" class="modal-title">Add Experience or Education</h3>
+        <form id="expForm" class="contact-form">
+          <label>
+            <span>Period &amp; Location</span>
+            <input type="text" id="expPeriodInput" placeholder="e.g. Present • Thanjavur, Tamilnadu" required />
+          </label>
+          <label>
+            <span>Role / Title</span>
+            <input type="text" id="expTitleInput" placeholder="e.g. 3D Artist — Studio Name" required />
+          </label>
+          <label>
+            <span>Description</span>
+            <textarea id="expDescInput" rows="2" placeholder="Key 3D modeling, rendering, or environment work..." required></textarea>
+          </label>
+          <button type="submit" class="btn btn-primary btn-full">Save Timeline Entry</button>
         </form>
       </div>
     </div>
@@ -632,6 +656,7 @@
     </aside>
   </div>
 
+  <script src="portfolio-data.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

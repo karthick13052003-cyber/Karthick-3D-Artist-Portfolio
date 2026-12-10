@@ -1,7 +1,8 @@
 (() => {
-  const STORAGE_KEY = 'karthick_3d_portfolio_v8';
+  const STORAGE_KEY = 'karthick_3d_portfolio_v9';
+  const DATA = window.PORTFOLIO_DATA || {};
 
-  const DEFAULT_PROFILE = {
+  const DEFAULT_PROFILE = DATA.profile || {
     brandName: 'Karthick_MS',
     artistName: 'Karthick_MS',
     roleTag: '3D Generalist & 3D Artist',
@@ -16,444 +17,22 @@
     photoDataUrl: ''
   };
 
-  const DEFAULT_RESUME = {
+  const DEFAULT_RESUME = DATA.resume || {
     name: 'Karthick_MS_Resume.jpg',
     type: 'image/jpeg',
     dataUrl: 'assets/karthick-resume.jpg'
   };
 
-  const DEFAULT_LINKS = [
-    { id: 'lnk-0', title: 'GitHub Portfolio Repo', url: 'https://github.com/karthick13052003-cyber/Karthick-3D-Artist-Portfolio', tag: 'GitHub' },
-    { id: 'lnk-1', title: 'ArtStation Portfolio', url: 'https://ms_karthick.artstation.com/', tag: '3D Gallery' },
-    { id: 'lnk-2', title: 'Behance Showcase', url: 'https://www.behance.net/', tag: 'Case Studies' },
-    { id: 'lnk-3', title: 'Sketchfab 3D Models', url: 'https://sketchfab.com/', tag: 'GLB / Web3D' },
-    { id: 'lnk-4', title: 'LinkedIn Profile', url: 'https://www.linkedin.com/in/karthick-ms-b44b96297/', tag: 'Network' }
-  ];
-
-  const DEFAULT_PROJECTS = [
-    {
-      id: 'proj-police-bear',
-      title: 'Stylized Police Bear Character – 3D Game Asset',
-      category: 'sculpture',
-      badgeClass: 'badge-cobalt',
-      badgeLabel: 'Character & Game Asset',
-      year: '2026',
-      engine: 'Blender • Substance Painter • UE5',
-      polycount: 'Game-Ready Character Asset',
-      lighting: 'Stylized Patrol Scene Lighting',
-      desc: 'Stylized Police Bear character designed with a tactical police uniform, detailed accessories, and realistic patrol vehicles in the background.',
-      image: 'assets/proj-police-bear.jpg',
-      images: [
-        'assets/proj-police-bear.jpg',
-        'assets/proj-police-bear-2.jpg',
-        'assets/proj-police-bear-3.jpg',
-        'assets/proj-police-bear-4.jpg',
-        'assets/proj-police-bear-5.jpg'
-      ],
-      url: 'https://ms_karthick.artstation.com/projects/V8goZR',
-      palette: ['#1E3A8A', '#C8963E', '#136F63', '#1C1917'],
-      custom: false
-    },
-    {
-      id: 'proj-the-relic',
-      title: 'The Relic | A Real-Time Environment Story',
-      category: 'architecture',
-      isVideoPost: true,
-      badgeClass: 'badge-emerald',
-      badgeLabel: 'UE5 Environment Video',
-      year: '2026',
-      engine: 'Unreal Engine 5 • Lumen GI • Nanite',
-      polycount: 'Full Modular Nordic Harbor',
-      lighting: 'Lumen GI & Atmospheric Fog',
-      desc: 'A Nordic harbor town frozen in time, built entirely in Unreal Engine 5—featuring modular layout, lantern street lighting, snow scatter, and the golden antler skull relic.',
-      image: 'assets/proj-the-relic.jpg',
-      video: 'assets/proj-the-relic.mp4',
-      url: 'https://www.linkedin.com/feed/update/urn:li:activity:7452269358480904192/',
-      palette: ['#1E3A8A', '#C8963E', '#0F172A', '#136F63'],
-      custom: false
-    },
-    {
-      id: 'proj-frozen-docks',
-      title: 'Frozen Docks | Real-Time Environment',
-      category: 'architecture',
-      isVideoPost: true,
-      badgeClass: 'badge-terracotta',
-      badgeLabel: 'UE5 Cinematic Video',
-      year: '2026',
-      engine: 'Unreal Engine 5 • Lumen • Nanite',
-      polycount: 'Real-Time Harbor Scene',
-      lighting: 'Winter Night Mood & Lantern Glow',
-      desc: 'Cinematic real-time Nordic harbor environment crafted to tell a story through weathered wood, lantern glow, and snow-dusted rooftops.',
-      image: 'assets/proj-frozen-docks.jpg',
-      video: 'assets/proj-frozen-docks.mp4',
-      url: 'https://www.linkedin.com/feed/update/urn:li:activity:7451847029766402048/',
-      palette: ['#254EDB', '#C8963E', '#136F63', '#D95D39'],
-      custom: false
-    },
-    {
-      id: 'proj-wooden-wagon',
-      title: 'Vintage Wooden Wagon | Realistic Wooden Cart',
-      category: 'hard-surface',
-      badgeClass: 'badge-gold',
-      badgeLabel: 'Game-Ready Prop',
-      year: '2025',
-      engine: 'Blender • Substance Painter • UE5',
-      polycount: 'Game-Ready 3D Model',
-      lighting: 'PBR Cycles & Real-Time Lookdev',
-      desc: 'Vintage wooden wagon and realistic wooden cart asset crafted with weathered timber grain, iron fittings, and game-ready PBR textures.',
-      image: 'assets/proj-wooden-wagon.jpg',
-      images: [
-        'assets/proj-wooden-wagon-3.jpg',
-        'assets/proj-wooden-wagon-4.jpg',
-        'assets/proj-wooden-wagon.jpg',
-        'assets/proj-wooden-wagon-2.jpg'
-      ],
-      url: 'https://ms_karthick.artstation.com/projects/Jr1qPv',
-      palette: ['#C8963E', '#78350F', '#136F63', '#1C1917'],
-      custom: false
-    },
-    {
-      id: 'proj-ambulance',
-      title: 'Realistic Ambulance Design – Game Ready Asset',
-      category: 'hard-surface',
-      badgeClass: 'badge-terracotta',
-      badgeLabel: 'Vehicle Hard-Surface',
-      year: '2025',
-      engine: 'Blender • Substance Painter • UE5',
-      polycount: 'Game-Ready Vehicle Asset',
-      lighting: 'Studio PBR & Reflections',
-      desc: 'Detailed emergency ambulance vehicle built as a game-ready hard-surface asset with clean exterior paneling, emergency lighting, and PBR materials.',
-      image: 'assets/proj-ambulance.jpg',
-      images: [
-        'assets/proj-ambulance.jpg',
-        'assets/proj-ambulance-2.jpg',
-        'assets/proj-ambulance-3.jpg',
-        'assets/proj-ambulance-4.jpg',
-        'assets/proj-ambulance-5.jpg',
-        'assets/proj-ambulance-6.jpg'
-      ],
-      url: 'https://ms_karthick.artstation.com/projects/P6R4a1',
-      palette: ['#D95D39', '#254EDB', '#F8FAFC', '#1C1917'],
-      custom: false
-    },
-    {
-      id: 'proj-retro-neighborhood',
-      title: 'Retro Neighborhood – 3D Environment Rendering',
-      category: 'architecture',
-      badgeClass: 'badge-cobalt',
-      badgeLabel: '3D Environment',
-      year: '2025',
-      engine: 'Blender • Substance Painter • UE5',
-      polycount: 'Architectural Street Scene',
-      lighting: 'Warm Retro Daylight',
-      desc: 'Atmospheric retro neighborhood environment featuring modular building facades, street props, and warm architectural lighting.',
-      image: 'assets/proj-retro-neighborhood.jpg',
-      images: [
-        'assets/proj-retro-neighborhood.jpg',
-        'assets/proj-retro-neighborhood-2.jpg'
-      ],
-      url: 'https://ms_karthick.artstation.com/projects/0lbYvY',
-      palette: ['#D95D39', '#C8963E', '#1E3A8A', '#136F63'],
-      custom: false
-    },
-    {
-      id: 'proj-artstation-anim',
-      title: '3D Animation Project for ArtStation Showcase',
-      category: 'hard-surface',
-      isVideoPost: true,
-      badgeClass: 'badge-emerald',
-      badgeLabel: '3D Animation Video',
-      year: '2025',
-      engine: 'Blender • Substance Painter • UE5',
-      polycount: 'Animated Showcase Piece',
-      lighting: 'Cinematic Rim Lighting',
-      desc: 'Realistic 3D animation project crafted for ArtStation showcase, combining detailed hard-surface modeling, lookdev, and motion.',
-      image: 'assets/proj-artstation-anim.jpg',
-      video: 'assets/proj-artstation-anim.mp4',
-      url: 'https://www.linkedin.com/feed/update/urn:li:activity:7378257719427854336/',
-      palette: ['#136F63', '#C8963E', '#254EDB', '#1C1917'],
-      custom: false
-    },
-    {
-      id: 'proj-env-blender',
-      title: 'Two Types of Environmental Project Work in Blender',
-      category: 'architecture',
-      badgeClass: 'badge-terracotta',
-      badgeLabel: 'Blender Environment',
-      year: '2025',
-      engine: 'Blender • Substance Painter • ZBrush',
-      polycount: 'Dual Environment Study',
-      lighting: 'Naturalistic Studio Lighting',
-      desc: 'Comparative environment study built in Blender exploring distinct lighting moods, terrain composition, and material shaders.',
-      image: 'assets/proj-env-blender.jpg',
-      url: 'https://www.linkedin.com/feed/update/urn:li:activity:7322266323873316864/',
-      palette: ['#136F63', '#D95D39', '#C8963E', '#1E3A8A'],
-      custom: false
-    },
-    {
-      id: 'proj-frog-anim',
-      title: 'Frog Animation in Blender Creation',
-      category: 'sculpture',
-      badgeClass: 'badge-emerald',
-      badgeLabel: 'Character & Animation',
-      year: '2025',
-      engine: 'Blender 3D',
-      polycount: 'Rigged & Animated Character',
-      lighting: 'Studio Character Lighting',
-      desc: 'Organic character modeling, texturing, and animation study created inside Blender 3D.',
-      image: 'assets/proj-frog-anim.jpg',
-      images: [
-        'assets/proj-frog-anim.jpg',
-        'assets/proj-frog-anim-2.jpg'
-      ],
-      url: 'https://www.linkedin.com/feed/update/urn:li:activity:7317590772336185344/',
-      palette: ['#136F63', '#C8963E', '#254EDB', '#1C1917'],
-      custom: false
-    },
-    {
-      id: 'proj-toolkit',
-      title: 'Blender Modeling & Texturing Toolkit',
-      category: 'hard-surface',
-      badgeClass: 'badge-gold',
-      badgeLabel: 'Modeling & Texturing',
-      year: '2025',
-      engine: 'Blender 3D',
-      polycount: 'Prop & Asset Collection',
-      lighting: 'Clean Lookdev Turntable',
-      desc: 'Comprehensive modeling and texturing toolkit workflow built within Blender for advanced 3D production assets.',
-      image: 'assets/proj-toolkit.jpg',
-      images: [
-        'assets/proj-toolkit.jpg',
-        'assets/proj-toolkit-2.jpg',
-        'assets/proj-toolkit-3.jpg'
-      ],
-      url: 'https://ms_karthick.artstation.com/projects/zxR84L',
-      palette: ['#C8963E', '#254EDB', '#D95D39', '#136F63'],
-      custom: false
-    },
-    {
-      id: 'proj-tv-stand',
-      title: 'TV Stand (Famous One Style) 3D Model',
-      category: 'architecture',
-      badgeClass: 'badge-cobalt',
-      badgeLabel: 'Product & Furniture',
-      year: '2025',
-      engine: 'Blender 3D',
-      polycount: 'Interior Furniture Asset',
-      lighting: 'Interior Studio Render',
-      desc: 'Modern TV stand 3D furniture model designed in the Famous One style, equipped with twin storage cupboards and wood-grain shading.',
-      image: 'assets/proj-tv-stand.jpg',
-      images: [
-        'assets/proj-tv-stand.jpg',
-        'assets/proj-tv-stand-2.jpg',
-        'assets/art-tvstand-3.jpg'
-      ],
-      url: 'https://ms_karthick.artstation.com/projects/YG2moX',
-      palette: ['#C8963E', '#78350F', '#1E3A8A', '#1C1917'],
-      custom: false
-    },
-    {
-      id: 'proj-interior-design',
-      title: 'Three-Dimensional Models for Interior Design',
-      category: 'architecture',
-      badgeClass: 'badge-terracotta',
-      badgeLabel: 'Interior Visualization',
-      year: '2025',
-      engine: 'Blender 3D',
-      polycount: 'Interior Architectural Assets',
-      lighting: 'Warm Interior Illumination',
-      desc: 'Inaugural 3D interior design asset collection featuring architectural props, balanced lighting, and realistic interior textures.',
-      image: 'assets/proj-interior-design.jpg',
-      images: [
-        'assets/proj-interior-design.jpg',
-        'assets/proj-interior-design-2.jpg',
-        'assets/proj-interior-design-3.jpg',
-        'assets/proj-interior-design-4.jpg',
-        'assets/proj-interior-design-5.jpg'
-      ],
-      url: 'https://ms_karthick.artstation.com/projects/WX0w3J',
-      palette: ['#D95D39', '#C8963E', '#136F63', '#1E3A8A'],
-      custom: false
-    },
-    {
-      id: 'art-vader-bot',
-      title: 'Imaginext Darth Vader BOT',
-      category: 'hard-surface',
-      badgeClass: 'badge-cobalt',
-      badgeLabel: 'Character Hard-Surface',
-      year: '2025',
-      engine: 'Blender • Substance 3D Painter • Photoshop',
-      polycount: '5 Angles & Lookdev',
-      lighting: 'Studio Character Turntable',
-      desc: 'Stylized hard-surface Imaginext Darth Vader BOT character model with multi-angle studio renders and PBR material detailing.',
-      image: 'assets/art-vader-1.jpg',
-      images: [
-        'assets/art-vader-1.jpg',
-        'assets/art-vader-2.jpg',
-        'assets/art-vader-3.jpg',
-        'assets/art-vader-4.jpg',
-        'assets/art-vader-5.jpg'
-      ],
-      url: 'https://ms_karthick.artstation.com/projects/dyWADX',
-      palette: ['#1C1917', '#D95D39', '#254EDB', '#C8963E'],
-      custom: false
-    },
-    {
-      id: 'art-desert-oasis',
-      title: 'Desert Oasis Old Temple',
-      category: 'architecture',
-      badgeClass: 'badge-gold',
-      badgeLabel: 'Environment & Sculpt',
-      year: '2025',
-      engine: 'Blender • ZBrush • Substance 3D Painter',
-      polycount: '5 Environment Views',
-      lighting: 'Warm Desert Sunlight',
-      desc: 'Ancient desert oasis temple ruins sculpted in ZBrush and assembled in Blender with weathered stone architecture and lush palm greenery.',
-      image: 'assets/art-oasis-1.jpg',
-      images: [
-        'assets/art-oasis-1.jpg',
-        'assets/art-oasis-2.jpg',
-        'assets/art-oasis-3.jpg',
-        'assets/art-oasis-4.jpg',
-        'assets/art-oasis-5.jpg'
-      ],
-      url: 'https://ms_karthick.artstation.com/projects/bgvJQa',
-      palette: ['#C8963E', '#D95D39', '#136F63', '#1E3A8A'],
-      custom: false
-    },
-    {
-      id: 'art-rattan-daybed',
-      title: 'Rattan Kids Twin Daybed',
-      category: 'architecture',
-      badgeClass: 'badge-terracotta',
-      badgeLabel: 'Product & Furniture',
-      year: '2025',
-      engine: 'Blender • Substance 3D Painter • Photoshop',
-      polycount: '3 Product Renders',
-      lighting: 'Soft Interior Studio',
-      desc: 'Woven rattan kids twin daybed 3D product asset featuring natural wicker weaving, plush bedding, and clean furniture topology.',
-      image: 'assets/art-rattan-1.jpg',
-      images: [
-        'assets/art-rattan-1.jpg',
-        'assets/art-rattan-2.jpg',
-        'assets/art-rattan-3.jpg'
-      ],
-      url: 'https://ms_karthick.artstation.com/projects/1NgBN8',
-      palette: ['#C8963E', '#FBF7F0', '#136F63', '#78350F'],
-      custom: false
-    },
-    {
-      id: 'art-base-char-anim',
-      title: 'Base Character Animation',
-      category: 'sculpture',
-      badgeClass: 'badge-emerald',
-      badgeLabel: 'Character & Rigging',
-      year: '2025',
-      engine: 'Blender • ZBrush • Photoshop',
-      polycount: '5 Character Renders',
-      lighting: 'Studio Character Rig View',
-      desc: 'Stylized base character sculpt and animation poses developed in Blender and ZBrush for game and animation workflows.',
-      image: 'assets/art-basechar-1.jpg',
-      images: [
-        'assets/art-basechar-1.jpg',
-        'assets/art-basechar-2.jpg',
-        'assets/art-basechar-3.jpg',
-        'assets/art-basechar-4.jpg',
-        'assets/art-basechar-5.jpg'
-      ],
-      url: 'https://ms_karthick.artstation.com/projects/qJn4dP',
-      palette: ['#136F63', '#254EDB', '#C8963E', '#1C1917'],
-      custom: false
-    },
-    {
-      id: 'art-ghost-skeleton',
-      title: 'Ghost Skeleton',
-      category: 'sculpture',
-      badgeClass: 'badge-cobalt',
-      badgeLabel: 'Sculpt & Character',
-      year: '2025',
-      engine: 'Blender • ZBrush • Substance 3D Painter',
-      polycount: 'Sculpted Character Asset',
-      lighting: 'Moody Rim Lighting',
-      desc: 'Detailed stylized skeleton character model sculpted in ZBrush with bone texturing in Substance 3D Painter.',
-      image: 'assets/art-ghost-1.jpg',
-      images: ['assets/art-ghost-1.jpg'],
-      url: 'https://ms_karthick.artstation.com/projects/DL8mNy',
-      palette: ['#1E3A8A', '#136F63', '#E2E8F0', '#1C1917'],
-      custom: false
-    },
-    {
-      id: 'art-sofa-indoor-2',
-      title: 'Sofa Indoor 2',
-      category: 'architecture',
-      badgeClass: 'badge-gold',
-      badgeLabel: 'Interior Furniture',
-      year: '2025',
-      engine: 'Blender • Substance 3D Painter • Photoshop',
-      polycount: '2 Interior Angles',
-      lighting: 'Warm Daylight Interior',
-      desc: 'Contemporary indoor sofa furniture visualization with realistic fabric folds, cushions, and PBR interior shading.',
-      image: 'assets/art-sofa2-1.jpg',
-      images: ['assets/art-sofa2-1.jpg', 'assets/art-sofa2-2.jpg'],
-      url: 'https://ms_karthick.artstation.com/projects/L4y8K0',
-      palette: ['#C8963E', '#D95D39', '#1E3A8A', '#FBF7F0'],
-      custom: false
-    },
-    {
-      id: 'art-sofa-indoor-1',
-      title: 'Sofa Indoor 1',
-      category: 'architecture',
-      badgeClass: 'badge-terracotta',
-      badgeLabel: 'Interior Furniture',
-      year: '2025',
-      engine: 'Blender • Substance 3D Painter • Photoshop',
-      polycount: 'Furniture Asset',
-      lighting: 'Clean Interior Studio',
-      desc: '3D lounge sofa interior asset built in Blender with tailored upholstery and warm interior lookdev.',
-      image: 'assets/art-sofa1-1.jpg',
-      images: ['assets/art-sofa1-1.jpg'],
-      url: 'https://ms_karthick.artstation.com/projects/Jr5Omn',
-      palette: ['#D95D39', '#C8963E', '#136F63', '#1C1917'],
-      custom: false
-    },
-    {
-      id: 'art-outdoor',
-      title: 'Outdoor Environment Scene',
-      category: 'architecture',
-      badgeClass: 'badge-emerald',
-      badgeLabel: 'Outdoor ArchViz',
-      year: '2025',
-      engine: 'Blender • Substance 3D Painter • Photoshop',
-      polycount: 'Exterior Visualization',
-      lighting: 'Natural Exterior Daylight',
-      desc: 'Exterior 3D architectural and outdoor environment visualization crafted in Blender.',
-      image: 'assets/art-outdoor-1.jpg',
-      images: ['assets/art-outdoor-1.jpg'],
-      url: 'https://ms_karthick.artstation.com/projects/mA45ya',
-      palette: ['#136F63', '#254EDB', '#C8963E', '#D95D39'],
-      custom: false
-    },
-    {
-      id: 'work-drone',
-      title: 'Valkyrie X4: Cinema Quadcopter Drone',
-      category: 'hard-surface',
-      badgeClass: 'badge-emerald',
-      badgeLabel: 'Drone & Hard-Surface',
-      year: '2026',
-      engine: 'Blender • Substance • UE5',
-      polycount: '112,400 tris (Game/GLB Ready)',
-      lighting: 'Volumetric rim + cobalt studio bounce',
-      desc: 'Carbon-fiber cinema drone with 3-axis stabilized titanium gimbal, aerodynamic rotor shrouds, and PBR wear shaders.',
-      image: 'assets/work-drone.jpg',
-      url: '',
-      palette: ['#136F63', '#254EDB', '#C8963E', '#1C1917'],
-      custom: false
-    }
-  ];
+  const DEFAULT_TIMELINE = Array.isArray(DATA.timeline) ? DATA.timeline : [];
+  const DEFAULT_LINKS = Array.isArray(DATA.links) ? DATA.links : [];
+  const DEFAULT_PROJECTS = Array.isArray(DATA.projects) ? DATA.projects : [];
 
   let state = loadState();
   let currentFilter = 'all';
   let activeModalWorkId = null;
+  let editingWorkId = null;
+  let editingWorkImages = [];
+  let editingExpId = null;
   let resumeSessionUrl = null;
   let glbSessionUrl = null;
 
@@ -463,6 +42,7 @@
       if (!raw) {
         return {
           profile: { ...DEFAULT_PROFILE },
+          timeline: [...DEFAULT_TIMELINE],
           links: [...DEFAULT_LINKS],
           projects: [...DEFAULT_PROJECTS],
           resume: { ...DEFAULT_RESUME }
@@ -471,19 +51,52 @@
       const parsed = JSON.parse(raw);
       return {
         profile: { ...DEFAULT_PROFILE, ...(parsed.profile || {}) },
+        timeline: Array.isArray(parsed.timeline) ? parsed.timeline : [...DEFAULT_TIMELINE],
         links: Array.isArray(parsed.links) ? parsed.links : [...DEFAULT_LINKS],
-        projects: Array.isArray(parsed.projects) && parsed.projects.length ? parsed.projects : [...DEFAULT_PROJECTS],
+        projects: Array.isArray(parsed.projects) ? parsed.projects : [...DEFAULT_PROJECTS],
         resume: parsed.resume || { ...DEFAULT_RESUME }
       };
     } catch {
       return {
         profile: { ...DEFAULT_PROFILE },
+        timeline: [...DEFAULT_TIMELINE],
         links: [...DEFAULT_LINKS],
         projects: [...DEFAULT_PROJECTS],
         resume: { ...DEFAULT_RESUME }
       };
     }
   }
+
+  // ===== ARTIST ADMIN MODE vs PUBLIC CUSTOMER VIEW =====
+  function setAdminMode(enabled) {
+    document.body.classList.toggle('admin-mode', enabled);
+    const enterBtn = document.getElementById('enterAdminBtn');
+    if (enterBtn) enterBtn.hidden = enabled;
+  }
+
+  const params = new URLSearchParams(window.location.search);
+  setAdminMode(params.get('admin') === '1' || params.get('edit') === '1');
+
+  document.getElementById('enterAdminBtn').addEventListener('click', () => setAdminMode(true));
+  document.getElementById('exitAdminBtn').addEventListener('click', () => setAdminMode(false));
+  document.getElementById('adminCustomizeBtn').addEventListener('click', () => openCustomizer());
+  document.getElementById('exportDataBtn').addEventListener('click', () => {
+    const payload = {
+      profile: state.profile,
+      resume: state.resume,
+      timeline: state.timeline,
+      links: state.links,
+      projects: state.projects
+    };
+    const fileContent = `window.PORTFOLIO_DATA = ${JSON.stringify(payload, null, 2)};\n`;
+    const blob = new Blob([fileContent], { type: 'application/javascript;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'portfolio-data.js';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
 
   function saveState() {
     try {
@@ -788,25 +401,80 @@
       extBtn.hidden = true;
     }
 
-    const delBtn = document.getElementById('modalDeleteWorkBtn');
-    delBtn.hidden = !work.custom;
+    document.getElementById('modalEditWorkBtn').onclick = () => {
+      closeWorkModal();
+      openProjectEditor(work.id);
+    };
+    document.getElementById('modalDeleteWorkBtn').onclick = () => {
+      state.projects = state.projects.filter((w) => w.id !== work.id);
+      saveState();
+      renderWorks();
+      closeWorkModal();
+    };
     workModal.hidden = false;
   }
 
   document.getElementById('modalClose').addEventListener('click', closeWorkModal);
   document.getElementById('modalCommissionBtn').addEventListener('click', closeWorkModal);
   workModal.addEventListener('click', (e) => { if (e.target === workModal) closeWorkModal(); });
-  document.getElementById('modalDeleteWorkBtn').addEventListener('click', () => {
-    if (!activeModalWorkId) return;
-    state.projects = state.projects.filter((w) => w.id !== activeModalWorkId);
-    saveState();
-    renderWorks();
-    closeWorkModal();
-  });
 
-  // Add Project Image or Video Modal
+  // Add / Edit Project Image or Video Modal
   const addProjectModal = document.getElementById('addProjectModal');
-  document.getElementById('openAddProjectBtn').addEventListener('click', () => { addProjectModal.hidden = false; });
+  const existingImagesEditor = document.getElementById('existingImagesEditor');
+
+  function renderExistingMediaChips() {
+    if (!editingWorkId || !editingWorkImages.length) {
+      existingImagesEditor.innerHTML = '';
+      existingImagesEditor.hidden = true;
+      return;
+    }
+    existingImagesEditor.hidden = false;
+    existingImagesEditor.innerHTML = '';
+    editingWorkImages.forEach((src, idx) => {
+      const chip = document.createElement('div');
+      chip.className = 'existing-media-chip';
+      chip.innerHTML = `<img src="${src}" alt="Media ${idx + 1}" /><button type="button" aria-label="Remove image">✕</button>`;
+      chip.querySelector('button').addEventListener('click', () => {
+        editingWorkImages.splice(idx, 1);
+        renderExistingMediaChips();
+      });
+      existingImagesEditor.appendChild(chip);
+    });
+  }
+
+  function openProjectEditor(workId = null) {
+    editingWorkId = workId;
+    const form = document.getElementById('addProjectForm');
+    form.reset();
+
+    if (workId) {
+      const work = state.projects.find((w) => w.id === workId);
+      if (!work) return;
+      document.getElementById('projectEditorKicker').textContent = 'EDIT PROJECT';
+      document.getElementById('addProjectTitle').textContent = 'Edit 3D Project';
+      document.getElementById('saveProjectSubmitBtn').textContent = 'Save Project Changes';
+      document.getElementById('newWorkTitle').value = work.title || '';
+      document.getElementById('newWorkCategory').value = work.category || 'sculpture';
+      document.getElementById('newWorkEngine').value = work.engine || '';
+      document.getElementById('newWorkYear').value = work.year || '2026';
+      document.getElementById('newWorkUrl').value = work.url || '';
+      document.getElementById('newWorkVideoUrl').value = work.videoUrl || '';
+      document.getElementById('newWorkDesc').value = work.desc || '';
+      editingWorkImages = Array.isArray(work.images) && work.images.length
+        ? [...work.images]
+        : (work.image ? [work.image] : []);
+      renderExistingMediaChips();
+    } else {
+      document.getElementById('projectEditorKicker').textContent = 'ADD TO GALLERY';
+      document.getElementById('addProjectTitle').textContent = 'Add Your 3D Image or Video';
+      document.getElementById('saveProjectSubmitBtn').textContent = 'Publish to Portfolio';
+      editingWorkImages = [];
+      renderExistingMediaChips();
+    }
+    addProjectModal.hidden = false;
+  }
+
+  document.getElementById('openAddProjectBtn').addEventListener('click', () => openProjectEditor(null));
   document.getElementById('addProjectClose').addEventListener('click', () => { addProjectModal.hidden = true; });
   addProjectModal.addEventListener('click', (e) => { if (e.target === addProjectModal) addProjectModal.hidden = true; });
 
@@ -814,7 +482,6 @@
     e.preventDefault();
     const files = Array.from(document.getElementById('newWorkImageFile').files || []);
     const videoUrlInput = document.getElementById('newWorkVideoUrl').value.trim();
-    if (!files.length && !videoUrlInput) return;
 
     const readFileAsUrl = (f) => new Promise((resolve) => {
       if (f.type.startsWith('video/') && f.size > 2_000_000) {
@@ -832,30 +499,124 @@
 
     const cat = document.getElementById('newWorkCategory').value;
     const meta = categoryBadgeMap[cat] || { cls: 'badge-emerald', label: cat };
-    const newWork = {
-      id: 'work-' + Date.now(),
-      title: document.getElementById('newWorkTitle').value.trim(),
-      category: cat,
-      badgeClass: meta.cls,
-      badgeLabel: meta.label,
-      year: document.getElementById('newWorkYear').value.trim() || '2026',
-      engine: document.getElementById('newWorkEngine').value.trim(),
-      polycount: uploadedVideo || videoUrlInput ? 'Video Reel / Turntable' : `${Math.max(1, uploadedImages.length)} Image(s)`,
-      lighting: 'Artist Showcase',
-      desc: document.getElementById('newWorkDesc').value.trim(),
-      image: uploadedImages[0] || 'assets/work-drone.jpg',
-      images: uploadedImages,
-      video: uploadedVideo,
-      videoUrl: videoUrlInput,
-      url: document.getElementById('newWorkUrl').value.trim(),
-      palette: ['#254EDB', '#C8963E', '#136F63', '#D95D39'],
-      custom: true
-    };
-    state.projects.unshift(newWork);
+
+    if (editingWorkId) {
+      const idx = state.projects.findIndex((w) => w.id === editingWorkId);
+      if (idx !== -1) {
+        const existing = state.projects[idx];
+        const mergedImages = [...editingWorkImages, ...uploadedImages];
+        state.projects[idx] = {
+          ...existing,
+          title: document.getElementById('newWorkTitle').value.trim(),
+          category: cat,
+          badgeClass: meta.cls,
+          badgeLabel: meta.label,
+          year: document.getElementById('newWorkYear').value.trim() || '2026',
+          engine: document.getElementById('newWorkEngine').value.trim(),
+          desc: document.getElementById('newWorkDesc').value.trim(),
+          url: document.getElementById('newWorkUrl').value.trim(),
+          videoUrl: videoUrlInput,
+          video: uploadedVideo || existing.video || '',
+          images: mergedImages,
+          image: mergedImages[0] || existing.image || 'assets/work-drone.jpg'
+        };
+      }
+    } else {
+      if (!files.length && !videoUrlInput) return;
+      const newWork = {
+        id: 'work-' + Date.now(),
+        title: document.getElementById('newWorkTitle').value.trim(),
+        category: cat,
+        badgeClass: meta.cls,
+        badgeLabel: meta.label,
+        year: document.getElementById('newWorkYear').value.trim() || '2026',
+        engine: document.getElementById('newWorkEngine').value.trim(),
+        polycount: uploadedVideo || videoUrlInput ? 'Video Reel / Turntable' : `${Math.max(1, uploadedImages.length)} Image(s)`,
+        lighting: 'Artist Showcase',
+        desc: document.getElementById('newWorkDesc').value.trim(),
+        image: uploadedImages[0] || 'assets/work-drone.jpg',
+        images: uploadedImages,
+        video: uploadedVideo,
+        videoUrl: videoUrlInput,
+        url: document.getElementById('newWorkUrl').value.trim(),
+        palette: ['#254EDB', '#C8963E', '#136F63', '#D95D39'],
+        custom: true
+      };
+      state.projects.unshift(newWork);
+    }
+
     saveState();
     renderWorks();
     e.target.reset();
+    editingWorkId = null;
+    editingWorkImages = [];
     addProjectModal.hidden = true;
+  });
+
+  // ===== TIMELINE CRUD (EXPERIENCE & EDUCATION) =====
+  const timelineEl = document.getElementById('experienceTimeline');
+  const expModal = document.getElementById('expModal');
+
+  function renderTimeline() {
+    timelineEl.innerHTML = '';
+    state.timeline.forEach((item) => {
+      const div = document.createElement('div');
+      div.className = 'timeline-item';
+      div.innerHTML = `
+        <div class="timeline-item-head">
+          <span class="timeline-year">${escapeHtml(item.period)}</span>
+          <div class="timeline-item-actions admin-only">
+            <button type="button" class="mini-action-btn exp-edit-btn">Edit</button>
+            <button type="button" class="mini-action-btn exp-del-btn">Delete</button>
+          </div>
+        </div>
+        <h4>${escapeHtml(item.title)}</h4>
+        <p>${escapeHtml(item.desc)}</p>
+      `;
+      div.querySelector('.exp-edit-btn').addEventListener('click', () => openExpEditor(item.id));
+      div.querySelector('.exp-del-btn').addEventListener('click', () => {
+        state.timeline = state.timeline.filter((t) => t.id !== item.id);
+        saveState();
+        renderTimeline();
+      });
+      timelineEl.appendChild(div);
+    });
+  }
+
+  function openExpEditor(expId = null) {
+    editingExpId = expId;
+    const form = document.getElementById('expForm');
+    form.reset();
+    if (expId) {
+      const item = state.timeline.find((t) => t.id === expId);
+      if (!item) return;
+      document.getElementById('expModalTitle').textContent = 'Edit Timeline Entry';
+      document.getElementById('expPeriodInput').value = item.period;
+      document.getElementById('expTitleInput').value = item.title;
+      document.getElementById('expDescInput').value = item.desc;
+    } else {
+      document.getElementById('expModalTitle').textContent = 'Add Experience or Education';
+    }
+    expModal.hidden = false;
+  }
+
+  document.getElementById('openAddExpBtn').addEventListener('click', () => openExpEditor(null));
+  document.getElementById('expModalClose').addEventListener('click', () => { expModal.hidden = true; });
+  expModal.addEventListener('click', (e) => { if (e.target === expModal) expModal.hidden = true; });
+  document.getElementById('expForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const period = document.getElementById('expPeriodInput').value.trim();
+    const title = document.getElementById('expTitleInput').value.trim();
+    const desc = document.getElementById('expDescInput').value.trim();
+    if (editingExpId) {
+      const idx = state.timeline.findIndex((t) => t.id === editingExpId);
+      if (idx !== -1) state.timeline[idx] = { ...state.timeline[idx], period, title, desc };
+    } else {
+      state.timeline.unshift({ id: 'exp-' + Date.now(), period, title, desc });
+    }
+    saveState();
+    renderTimeline();
+    expModal.hidden = true;
   });
 
   // ===== RESUME UPLOAD, PREVIEW & DOWNLOAD =====
@@ -932,7 +693,7 @@
         </a>
         <div class="external-link-actions">
           <span class="link-tag-pill">${escapeHtml(lnk.tag || 'Portfolio')}</span>
-          <button class="remove-link-btn" type="button" title="Remove Link" aria-label="Remove Link">✕</button>
+          <button class="remove-link-btn admin-only" type="button" title="Remove Link" aria-label="Remove Link">✕</button>
         </div>
       `;
       row.querySelector('.remove-link-btn').addEventListener('click', () => {
@@ -1073,6 +834,7 @@
     localStorage.removeItem(STORAGE_KEY);
     state = loadState();
     renderProfile();
+    renderTimeline();
     renderWorks();
     renderLinks();
     renderResumeStatus();
@@ -1827,6 +1589,7 @@
 
   // Init
   renderProfile();
+  renderTimeline();
   renderWorks();
   renderLinks();
   renderResumeStatus();
