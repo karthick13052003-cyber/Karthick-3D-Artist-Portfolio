@@ -3,7 +3,7 @@
   const DATA = window.PORTFOLIO_DATA || {};
 
   const DEFAULT_PROFILE = DATA.profile || {
-    brandName: 'Karthick_MS',
+    brandName: 'Drone Studio',
     artistName: 'Karthick_MS',
     roleTag: '3D Generalist & 3D Artist',
     availabilityBadge: 'Classic Elegance • Open for 3D Commissions',
