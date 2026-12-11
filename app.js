@@ -757,7 +757,6 @@
     const targetEmail = state.profile.contactEmail;
     const senderName = String(data.get('name') || '').trim();
     const senderEmail = String(data.get('email') || '').trim();
-    const projectType = String(data.get('projectType') || '').trim();
     const message = String(data.get('message') || '').trim();
 
     submitBtn.disabled = true;
@@ -774,7 +773,6 @@
           name: senderName,
           email: senderEmail,
           _replyto: senderEmail,
-          projectType,
           message,
           _subject: `New 3D Portfolio Inquiry from ${senderName} — Karthick_MS`,
           _template: 'table',
@@ -794,8 +792,8 @@
         throw new Error(result.message || 'Email relay unavailable');
       }
     } catch {
-      const subject = encodeURIComponent(`3D Commission Inquiry (${projectType}) from ${senderName}`);
-      const body = encodeURIComponent(`Name: ${senderName}\nEmail: ${senderEmail}\nProject Type: ${projectType}\n\nMessage:\n${message}`);
+      const subject = encodeURIComponent(`3D Commission Inquiry from ${senderName}`);
+      const body = encodeURIComponent(`Name: ${senderName}\nEmail: ${senderEmail}\n\nMessage:\n${message}`);
       feedback.innerHTML = `Could not reach email relay from this session — <a href="mailto:${escapeHtml(targetEmail)}?subject=${subject}&body=${body}" style="text-decoration:underline">click here to send directly via your Email app</a>.`;
     } finally {
       submitBtn.disabled = false;

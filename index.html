@@ -12,7 +12,7 @@
   />
   <!-- Optional rich PBR GLB viewer when online; falls back automatically to built-in offline binary GLB engine -->
   <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"></script>
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=4" />
 </head>
 <body>
   <div class="ambient-backdrop" aria-hidden="true">
@@ -26,7 +26,7 @@
   <header class="site-header">
     <div class="container nav-inner">
       <a href="#top" class="brand" aria-label="Portfolio Home">
-        <img src="assets/brand-logo.png" alt="Karthick_MS Logo" class="brand-logo-img" />
+        <img src="assets/brand-logo.png?v=4" alt="Karthick_MS Logo" class="brand-logo-img" />
         <span class="brand-text">
           <span class="brand-name" data-bind="brandName">Karthick_MS</span>
           <span class="brand-tag" data-bind="roleTag">3D Generalist &amp; 3D Artist</span>
@@ -430,15 +430,6 @@
             </label>
           </div>
           <label>
-            <span>Project Type</span>
-            <select name="projectType">
-              <option>3D Sculpture / Character</option>
-              <option>Architectural Visualization</option>
-              <option>Hard-Surface / Product GLB</option>
-              <option>Interactive 3D Website</option>
-            </select>
-          </label>
-          <label>
             <span>Vision &amp; Timeline</span>
             <textarea name="message" rows="3" placeholder="Tell me about your concept, references, and target launch..." required></textarea>
           </label>
@@ -648,7 +639,7 @@
     </aside>
   </div>
 
-  <script src="portfolio-data.js"></script>
-  <script src="app.js"></script>
+  <script src="portfolio-data.js?v=4"></script>
+  <script src="app.js?v=4"></script>
 </body>
 </html>
