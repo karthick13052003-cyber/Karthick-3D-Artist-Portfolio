@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="studio">
+<html lang="en" data-theme="crimson">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -12,7 +12,7 @@
   />
   <!-- Optional rich PBR GLB viewer when online; falls back automatically to built-in offline binary GLB engine -->
   <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"></script>
-  <link rel="stylesheet" href="styles.css?v=4" />
+  <link rel="stylesheet" href="styles.css?v=8" />
 </head>
 <body>
   <div class="ambient-backdrop" aria-hidden="true">
@@ -25,13 +25,37 @@
   <!-- Navigation -->
   <header class="site-header">
     <div class="container nav-inner">
-      <a href="#top" class="brand" aria-label="Portfolio Home">
-        <img src="assets/brand-logo.png?v=4" alt="Drone Studio Logo" class="brand-logo-img" />
-        <span class="brand-text">
-          <span class="brand-name" data-bind="brandName">Drone Studio</span>
-          <span class="brand-tag" data-bind="roleTag">3D Generalist &amp; 3D Artist</span>
-        </span>
-      </a>
+      <div class="brand-cluster">
+        <div class="mobile-nav-wrap">
+          <button
+            id="mobileNavBtn"
+            class="mobile-nav-btn"
+            type="button"
+            aria-label="Quick Navigation Menu"
+            aria-expanded="false"
+            aria-controls="mobileNavMenu"
+            title="Quick Navigation"
+          >
+            <span aria-hidden="true">⋮</span>
+          </button>
+          <nav id="mobileNavMenu" class="mobile-nav-menu" aria-label="Mobile Quick Navigation" hidden>
+            <a href="#top" class="mobile-nav-link">Home</a>
+            <a href="#studio3d" class="mobile-nav-link">GLB Viewer</a>
+            <a href="#showcase" class="mobile-nav-link">Projects</a>
+            <a href="#resume-hub" class="mobile-nav-link">Resume &amp; Links</a>
+            <a href="#craft" class="mobile-nav-link">Craft</a>
+            <a href="#contact" class="mobile-nav-link mobile-nav-cta">Contact</a>
+          </nav>
+        </div>
+
+        <a href="#top" class="brand" aria-label="Portfolio Home">
+          <img src="assets/brand-logo.png?v=4" alt="Drone Studio Logo" class="brand-logo-img" />
+          <span class="brand-text">
+            <span class="brand-name" data-bind="brandName">Drone Studio</span>
+            <span class="brand-tag" data-bind="roleTag">3D Generalist &amp; 3D Artist</span>
+          </span>
+        </a>
+      </div>
 
       <nav class="nav-links" aria-label="Primary Navigation">
         <a href="#studio3d">GLB Viewer</a>
@@ -43,9 +67,9 @@
 
       <div class="nav-actions">
         <button id="openCustomizerBtn" class="btn btn-outline btn-sm admin-only" type="button">Customize All-in-One</button>
-        <button id="themeToggle" class="btn-icon" type="button" title="Switch Gallery Lighting" aria-label="Switch Gallery Lighting">
+        <button id="themeToggle" class="btn-icon" type="button" title="Switch Gallery Lighting & Color Theme" aria-label="Switch Gallery Lighting & Color Theme">
           <span class="theme-dot"></span>
-          <span id="themeLabel">Classic Ivory</span>
+          <span id="themeLabel">Logo Crimson</span>
         </button>
       </div>
     </div>
@@ -663,6 +687,6 @@
   </div>
 
   <script src="portfolio-data.js?v=5"></script>
-  <script src="app.js?v=5"></script>
+  <script src="app.js?v=8"></script>
 </body>
 </html>

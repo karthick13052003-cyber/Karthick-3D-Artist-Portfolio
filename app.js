@@ -178,14 +178,67 @@
   }
 
   // ===== THEME TOGGLE =====
+  const THEMES = [
+    { id: 'crimson', label: 'Logo Crimson' },
+    { id: 'studio', label: 'Studio Dark' },
+    { id: 'classic', label: 'Classic Ivory' },
+    { id: 'obsidian', label: 'Obsidian Gold' },
+    { id: 'cyber', label: 'Cyber Blueprint' },
+    { id: 'emerald', label: 'Imperial Emerald' }
+  ];
   const themeToggle = document.getElementById('themeToggle');
   const themeLabel = document.getElementById('themeLabel');
-  themeToggle.addEventListener('click', () => {
-    const html = document.documentElement;
-    const next = html.getAttribute('data-theme') === 'classic' ? 'studio' : 'classic';
-    html.setAttribute('data-theme', next);
-    themeLabel.textContent = next === 'classic' ? 'Studio Dark' : 'Classic Ivory';
-  });
+  const htmlEl = document.documentElement;
+
+  function applyTheme(themeId) {
+    const found = THEMES.find((t) => t.id === themeId) || THEMES[0];
+    htmlEl.setAttribute('data-theme', found.id);
+    if (themeLabel) themeLabel.textContent = found.label;
+  }
+
+  applyTheme(htmlEl.getAttribute('data-theme') || 'crimson');
+
+  if (themeToggle) {
+    themeToggle.addEventListener('click', () => {
+      const current = htmlEl.getAttribute('data-theme') || 'crimson';
+      const idx = THEMES.findIndex((t) => t.id === current);
+      const next = THEMES[(idx + 1) % THEMES.length];
+      applyTheme(next.id);
+    });
+  }
+
+  // ===== MOBILE TOP-LEFT THREE-DOT QUICK NAVIGATION =====
+  const mobileNavBtn = document.getElementById('mobileNavBtn');
+  const mobileNavMenu = document.getElementById('mobileNavMenu');
+
+  function setMobileNavOpen(open) {
+    if (!mobileNavBtn || !mobileNavMenu) return;
+    mobileNavMenu.hidden = !open;
+    mobileNavBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+
+  if (mobileNavBtn && mobileNavMenu) {
+    mobileNavBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setMobileNavOpen(mobileNavMenu.hidden);
+    });
+
+    mobileNavMenu.querySelectorAll('.mobile-nav-link').forEach((link) => {
+      link.addEventListener('click', () => setMobileNavOpen(false));
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!mobileNavMenu.hidden && !mobileNavBtn.contains(e.target) && !mobileNavMenu.contains(e.target)) {
+        setMobileNavOpen(false);
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !mobileNavMenu.hidden) {
+        setMobileNavOpen(false);
+      }
+    });
+  }
 
   // ===== BIND PROFILE DATA =====
   function renderProfile() {
@@ -444,8 +497,10 @@
       btn.type = 'button';
       btn.className = 'modal-thumb-btn';
       btn.setAttribute('aria-label', `View slide ${idx + 1}`);
-      const thumbSrc = item.poster || item.src;
-      btn.innerHTML = `<img src="${thumbSrc}" alt="Slide ${idx + 1}" />`;
+      const thumbSrc = item.poster || (item.type === 'image' ? item.src : '');
+      btn.innerHTML = thumbSrc
+        ? `<img src="${thumbSrc}" alt="Slide ${idx + 1}" />`
+        : '<span style="font-size:0.9rem;font-weight:700;">▶</span>';
       btn.addEventListener('click', () => {
         modalSlideIdx = idx;
         renderModalSlide();
@@ -1375,6 +1430,7 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
   window.addEventListener('resize', resizeCanvas);
+  document.addEventListener('fullscreenchange', () => setTimeout(resizeCanvas, 60));
   resizeCanvas();
 
   function project3DPoint(vx, vy, vz, cosY, sinY, cosX, sinX, cx, cy, scale) {
