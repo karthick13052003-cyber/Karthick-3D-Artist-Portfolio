@@ -268,16 +268,14 @@ html[data-theme="studio"] .orb {
   gap: 12px;
 }
 
-.brand-seal {
-  width: 40px;
-  height: 40px;
-  display: grid;
-  place-items: center;
-  border-radius: 12px;
-  background: linear-gradient(135deg, var(--cobalt-bright), var(--terracotta), var(--gold));
-  color: #fff;
-  font-size: 1.05rem;
-  box-shadow: 0 8px 20px rgba(37, 78, 219, 0.25);
+.brand-logo-img {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 2px solid var(--gold);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
 }
 
 .brand-text {

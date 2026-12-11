@@ -10,7 +10,7 @@
     heroBio:
       'Creative and detail-oriented 3D Generalist with 3+ years of experience in 3D modeling, texturing, realistic rendering, and cinematic lighting using Blender, ZBrush, Substance Painter, Photoshop, and Unreal Engine 5.',
     contactEmail: 'karthick9159093247@gmail.com',
-    contactPhone: '+91 9159093247',
+    contactPhone: '',
     contactLocation: 'Tiruchirappalli, Tamilnadu, India - 621214',
     resumeSummary:
       'Creative and detail-oriented 3D Generalist with 3+ years of experience in 3D modeling, texturing, realistic rendering, and cinematic lighting. Skilled in Blender, ZBrush, Substance Painter, Photoshop, and Unreal Engine 5.',
@@ -122,12 +122,16 @@
     });
 
     const emailLink = document.getElementById('contactEmailLink');
-    emailLink.href = `mailto:${p.contactEmail}`;
-    emailLink.textContent = p.contactEmail;
+    if (emailLink) {
+      emailLink.href = `mailto:${p.contactEmail}`;
+      emailLink.textContent = p.contactEmail;
+    }
 
     const phoneLink = document.getElementById('contactPhoneLink');
-    phoneLink.href = `tel:${p.contactPhone.replace(/\s+/g, '')}`;
-    phoneLink.textContent = p.contactPhone;
+    if (phoneLink) {
+      phoneLink.href = `tel:${(p.contactPhone || '').replace(/\s+/g, '')}`;
+      phoneLink.textContent = p.contactPhone || '';
+    }
 
     document.getElementById('resumeSummaryText').textContent = p.resumeSummary;
     const img = document.getElementById('artistPhotoImg');
