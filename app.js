@@ -2,13 +2,19 @@
   const STORAGE_KEY = 'karthick_3d_portfolio_v10';
   const DATA = window.PORTFOLIO_DATA || {};
 
-  const DEFAULT_PROFILE = DATA.profile || {
+  const PROFILE_FALLBACKS = {
     brandName: 'Drone Studio',
     artistName: 'Karthick_MS',
     roleTag: '3D Generalist & 3D Artist',
     availabilityBadge: 'Classic Elegance • Open for 3D Commissions',
     heroBio:
       'Creative and detail-oriented 3D Generalist with 3+ years of experience in 3D modeling, texturing, realistic rendering, and cinematic lighting using Blender, ZBrush, Substance Painter, Photoshop, and Unreal Engine 5.',
+    metric1Value: '3+ Yrs',
+    metric1Label: '3D Generalist Experience',
+    metric2Value: 'GLB / UE5',
+    metric2Label: 'Real-World & Real-Time',
+    metric3Value: 'VFX • Lookdev',
+    metric3Label: 'Modeling to Post-Production',
     contactEmail: 'karthick9159093247@gmail.com',
     contactPhone: '',
     contactLocation: 'Tiruchirappalli, Tamilnadu, India - 621214',
@@ -17,15 +23,52 @@
     photoDataUrl: ''
   };
 
+  const DEFAULT_PROFILE = { ...PROFILE_FALLBACKS, ...(DATA.profile || {}) };
+
   const DEFAULT_RESUME = DATA.resume || {
     name: 'Karthick_MS_Resume.jpg',
     type: 'image/jpeg',
     dataUrl: 'assets/karthick-resume.jpg'
   };
 
+  const FALLBACK_CRAFT = [
+    {
+      id: 'craft-1',
+      accent: 'accent-cobalt',
+      title: '3D Modeling & Sculpting',
+      desc: 'Detailed hard-surface props, drones, environments, and organic sculpts built with clean topology.',
+      tags: 'Blender • ZBrush • Animation'
+    },
+    {
+      id: 'craft-2',
+      accent: 'accent-terracotta',
+      title: 'Texturing & Lookdev',
+      desc: 'PBR surface authoring, layered materials, and crisp texture workflows for photorealistic assets.',
+      tags: 'Substance Painter • Photoshop'
+    },
+    {
+      id: 'craft-3',
+      accent: 'accent-emerald',
+      title: 'Real-World & UE5 Renders',
+      desc: 'Immersive scenes, real-time Unreal Engine 5 environments, and interactive GLB showcase builds.',
+      tags: 'Unreal Engine 5 • Realworld Rendering'
+    },
+    {
+      id: 'craft-4',
+      accent: 'accent-gold',
+      title: 'Cinematic Lighting & VFX',
+      desc: 'Atmospheric studio lighting, VFX integration, and polished post-production visual finishing.',
+      tags: 'Cinematic Lighting • VFX • Post Production'
+    }
+  ];
+
   const DEFAULT_TIMELINE = Array.isArray(DATA.timeline) ? DATA.timeline : [];
+  const DEFAULT_CRAFT = Array.isArray(DATA.craft) && DATA.craft.length ? DATA.craft : FALLBACK_CRAFT;
   const DEFAULT_LINKS = Array.isArray(DATA.links) ? DATA.links : [];
   const DEFAULT_PROJECTS = Array.isArray(DATA.projects) ? DATA.projects : [];
+  const DEFAULT_SHOWCASE_MODELS = Array.isArray(DATA.showcaseModels) ? DATA.showcaseModels : [];
+  const DEFAULT_HIDDEN_BUILTINS = Array.isArray(DATA.hiddenBuiltinModels) ? DATA.hiddenBuiltinModels : [];
+  const DEFAULT_ACTIVE_SHOWCASE = DATA.activeShowcaseId || (DEFAULT_SHOWCASE_MODELS[0]?.id || 'drone');
 
   let state = loadState();
   let currentFilter = 'all';
@@ -33,8 +76,68 @@
   let editingWorkId = null;
   let editingWorkImages = [];
   let editingExpId = null;
+  let editingCraftId = null;
+  let editingLinkId = null;
+  let editingGlbId = null;
   let resumeSessionUrl = null;
   let glbSessionUrl = null;
+  const pendingGlbFiles = new Map();
+
+  // IndexedDB persistence for large local .glb / .gltf uploads across page reloads
+  const IDB_NAME = 'karthick_3d_glb_store';
+  const IDB_STORE = 'models';
+
+  function openGlbIdb() {
+    return new Promise((resolve, reject) => {
+      if (!window.indexedDB) return reject(new Error('IndexedDB unavailable'));
+      const req = indexedDB.open(IDB_NAME, 1);
+      req.onupgradeneeded = () => {
+        if (!req.result.objectStoreNames.contains(IDB_STORE)) {
+          req.result.createObjectStore(IDB_STORE, { keyPath: 'id' });
+        }
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  async function idbPutGlb(id, filename, blob) {
+    try {
+      const db = await openGlbIdb();
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction(IDB_STORE, 'readwrite');
+        tx.objectStore(IDB_STORE).put({ id, filename, blob });
+        tx.oncomplete = resolve;
+        tx.onerror = () => reject(tx.error);
+      });
+    } catch { /* ignore IDB restrictions */ }
+  }
+
+  async function idbGetAllGlb() {
+    try {
+      const db = await openGlbIdb();
+      return await new Promise((resolve, reject) => {
+        const tx = db.transaction(IDB_STORE, 'readonly');
+        const req = tx.objectStore(IDB_STORE).getAll();
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => reject(req.error);
+      });
+    } catch {
+      return [];
+    }
+  }
+
+  async function idbDeleteGlb(id) {
+    try {
+      const db = await openGlbIdb();
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction(IDB_STORE, 'readwrite');
+        tx.objectStore(IDB_STORE).delete(id);
+        tx.oncomplete = resolve;
+        tx.onerror = () => reject(tx.error);
+      });
+    } catch { /* ignore */ }
+  }
 
   function loadState() {
     try {
@@ -43,25 +146,40 @@
         return {
           profile: { ...DEFAULT_PROFILE },
           timeline: [...DEFAULT_TIMELINE],
+          craft: [...DEFAULT_CRAFT],
           links: [...DEFAULT_LINKS],
           projects: [...DEFAULT_PROJECTS],
+          showcaseModels: [...DEFAULT_SHOWCASE_MODELS],
+          hiddenBuiltinModels: [...DEFAULT_HIDDEN_BUILTINS],
+          activeShowcaseId: DEFAULT_ACTIVE_SHOWCASE,
           resume: { ...DEFAULT_RESUME }
         };
       }
       const parsed = JSON.parse(raw);
+      const savedModels = Array.isArray(parsed.showcaseModels) && parsed.showcaseModels.length
+        ? parsed.showcaseModels
+        : [...DEFAULT_SHOWCASE_MODELS];
       return {
         profile: { ...DEFAULT_PROFILE, ...(parsed.profile || {}) },
         timeline: Array.isArray(parsed.timeline) ? parsed.timeline : [...DEFAULT_TIMELINE],
+        craft: Array.isArray(parsed.craft) && parsed.craft.length ? parsed.craft : [...DEFAULT_CRAFT],
         links: Array.isArray(parsed.links) ? parsed.links : [...DEFAULT_LINKS],
         projects: Array.isArray(parsed.projects) ? parsed.projects : [...DEFAULT_PROJECTS],
+        showcaseModels: savedModels,
+        hiddenBuiltinModels: Array.isArray(parsed.hiddenBuiltinModels) ? parsed.hiddenBuiltinModels : [...DEFAULT_HIDDEN_BUILTINS],
+        activeShowcaseId: parsed.activeShowcaseId || DEFAULT_ACTIVE_SHOWCASE,
         resume: parsed.resume || { ...DEFAULT_RESUME }
       };
     } catch {
       return {
         profile: { ...DEFAULT_PROFILE },
         timeline: [...DEFAULT_TIMELINE],
+        craft: [...DEFAULT_CRAFT],
         links: [...DEFAULT_LINKS],
         projects: [...DEFAULT_PROJECTS],
+        showcaseModels: [...DEFAULT_SHOWCASE_MODELS],
+        hiddenBuiltinModels: [...DEFAULT_HIDDEN_BUILTINS],
+        activeShowcaseId: DEFAULT_ACTIVE_SHOWCASE,
         resume: { ...DEFAULT_RESUME }
       };
     }
@@ -79,10 +197,21 @@
   document.getElementById('adminCustomizeBtn').addEventListener('click', () => openCustomizer());
 
   function buildPortfolioDataFileContent() {
+    const cleanModels = (state.showcaseModels || []).map((m) => ({
+      id: m.id,
+      title: m.title,
+      filename: m.filename || '',
+      src: m.src || '',
+      ...(m.poster ? { poster: m.poster } : {})
+    }));
     const payload = {
       profile: state.profile,
       resume: state.resume,
+      activeShowcaseId: state.activeShowcaseId || 'drone',
+      hiddenBuiltinModels: state.hiddenBuiltinModels || [],
+      showcaseModels: cleanModels,
       timeline: state.timeline,
+      craft: state.craft,
       links: state.links,
       projects: state.projects
     };
@@ -132,34 +261,57 @@
     };
 
     try {
-      let sha = undefined;
-      const getRes = await fetch(apiUrl, { headers });
-      if (getRes.ok) {
-        const meta = await getRes.json();
-        sha = meta.sha;
+      async function putGitHubFile(repoPath, base64Content, commitMsg) {
+        const fileApiUrl = `https://api.github.com/repos/karthick13052003-cyber/Karthick-3D-Artist-Portfolio/contents/${repoPath}`;
+        let sha = undefined;
+        const getRes = await fetch(fileApiUrl, { headers });
+        if (getRes.ok) {
+          const meta = await getRes.json();
+          sha = meta.sha;
+        }
+        const putRes = await fetch(fileApiUrl, {
+          method: 'PUT',
+          headers,
+          body: JSON.stringify({
+            message: commitMsg,
+            content: base64Content,
+            branch: 'main',
+            ...(sha ? { sha } : {})
+          })
+        });
+        if (!putRes.ok) {
+          const err = await putRes.json().catch(() => ({}));
+          throw new Error(err.message || `GitHub API error (${putRes.status})`);
+        }
       }
 
+      if (pendingGlbFiles.size) {
+        for (const [modelId, fileObj] of pendingGlbFiles.entries()) {
+          publishStatusText.textContent = `Uploading ${fileObj.filename} to GitHub...`;
+          const b64File = await new Promise((resolve, reject) => {
+            const r = new FileReader();
+            r.onload = () => resolve(String(r.result).split(',')[1] || '');
+            r.onerror = reject;
+            r.readAsDataURL(fileObj.file);
+          });
+          const repoRel = `assets/models/${fileObj.filename}`;
+          await putGitHubFile(repoRel, b64File, `Add 3D showcase model ${fileObj.filename}`);
+          const targetModel = (state.showcaseModels || []).find((m) => m.id === modelId);
+          if (targetModel) targetModel.src = repoRel;
+          pendingGlbFiles.delete(modelId);
+        }
+        saveState();
+      }
+
+      publishStatusText.textContent = 'Publishing portfolio-data.js to GitHub...';
       const contentText = buildPortfolioDataFileContent();
       const utf8Bytes = new TextEncoder().encode(contentText);
-      let bin = '';
-      utf8Bytes.forEach((b) => { bin += String.fromCharCode(b); });
-      const b64 = btoa(bin);
-
-      const putRes = await fetch(apiUrl, {
-        method: 'PUT',
-        headers,
-        body: JSON.stringify({
-          message: 'Update portfolio data from Artist Admin Studio',
-          content: b64,
-          branch: 'main',
-          ...(sha ? { sha } : {})
-        })
-      });
-
-      if (!putRes.ok) {
-        const err = await putRes.json().catch(() => ({}));
-        throw new Error(err.message || `GitHub API error (${putRes.status})`);
+      const chunks = [];
+      for (let i = 0; i < utf8Bytes.length; i += 8192) {
+        chunks.push(String.fromCharCode(...utf8Bytes.subarray(i, i + 8192)));
       }
+      const b64 = btoa(chunks.join(''));
+      await putGitHubFile('portfolio-data.js', b64, 'Update portfolio data from Artist Admin Studio');
 
       publishStatusText.textContent = 'Published to GitHub! Your live Customer site will update in ~1 minute.';
     } catch (err) {
@@ -365,8 +517,29 @@
           <h3 class="work-title">${escapeHtml(work.title)}</h3>
           <p class="work-excerpt">${escapeHtml(work.desc)}</p>
           <div class="work-palette">${paletteHtml}</div>
+          <div class="work-card-admin admin-only">
+            <button type="button" class="mini-action-btn work-card-edit-btn">Edit</button>
+            <button type="button" class="mini-action-btn work-card-del-btn">Delete</button>
+          </div>
         </div>
       `;
+
+      const editCardBtn = card.querySelector('.work-card-edit-btn');
+      if (editCardBtn) {
+        editCardBtn.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          openProjectEditor(work.id);
+        });
+      }
+      const delCardBtn = card.querySelector('.work-card-del-btn');
+      if (delCardBtn) {
+        delCardBtn.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          state.projects = state.projects.filter((w) => w.id !== work.id);
+          saveState();
+          renderWorks();
+        });
+      }
 
       const vidEl = card.querySelector('video');
       if (vidEl) {
@@ -713,6 +886,46 @@
     });
   }
 
+  function splitPeriodToFields(item) {
+    if (
+      item &&
+      (item.startYear !== undefined ||
+        item.endYear !== undefined ||
+        item.duration !== undefined ||
+        item.location !== undefined)
+    ) {
+      return {
+        startYear: item.startYear || '',
+        endYear: item.endYear || '',
+        duration: item.duration || '',
+        location: item.location || ''
+      };
+    }
+    const raw = (item?.period || '').trim();
+    const parts = raw.split('•').map((s) => s.trim()).filter(Boolean);
+    const left = parts[0] || '';
+    const right = parts.slice(1).join(' • ');
+
+    const rangeMatch = left.match(/^(.+?)\s*[–-]\s*(.+)$/);
+    if (rangeMatch) {
+      return { startYear: rangeMatch[1].trim(), endYear: rangeMatch[2].trim(), duration: '', location: right };
+    }
+    if (/^\d+\+?\s*(Years?|Months?)/i.test(left)) {
+      return { startYear: '', endYear: '', duration: left, location: right };
+    }
+    if (/^present$/i.test(left)) {
+      return { startYear: '', endYear: 'Present', duration: '', location: right };
+    }
+    return { startYear: left, endYear: right, duration: '', location: '' };
+  }
+
+  function formatPeriodFromFields(startYear, endYear, duration, location) {
+    const range = startYear && endYear
+      ? `${startYear} – ${endYear}`
+      : (startYear || endYear);
+    return [range, duration, location].filter(Boolean).join(' • ');
+  }
+
   function openExpEditor(expId = null) {
     editingExpId = expId;
     const form = document.getElementById('expForm');
@@ -720,8 +933,12 @@
     if (expId) {
       const item = state.timeline.find((t) => t.id === expId);
       if (!item) return;
-      document.getElementById('expModalTitle').textContent = 'Edit Timeline Entry';
-      document.getElementById('expPeriodInput').value = item.period;
+      const parsed = splitPeriodToFields(item);
+      document.getElementById('expModalTitle').textContent = 'Edit Experience & Timeline';
+      document.getElementById('expStartYearInput').value = parsed.startYear;
+      document.getElementById('expEndYearInput').value = parsed.endYear;
+      document.getElementById('expDurationInput').value = parsed.duration;
+      document.getElementById('expLocationInput').value = parsed.location;
       document.getElementById('expTitleInput').value = item.title;
       document.getElementById('expDescInput').value = item.desc;
     } else {
@@ -735,18 +952,96 @@
   expModal.addEventListener('click', (e) => { if (e.target === expModal) expModal.hidden = true; });
   document.getElementById('expForm').addEventListener('submit', (e) => {
     e.preventDefault();
-    const period = document.getElementById('expPeriodInput').value.trim();
+    const startYear = document.getElementById('expStartYearInput').value.trim();
+    const endYear = document.getElementById('expEndYearInput').value.trim();
+    const duration = document.getElementById('expDurationInput').value.trim();
+    const location = document.getElementById('expLocationInput').value.trim();
+    const period = formatPeriodFromFields(startYear, endYear, duration, location) || 'Present';
     const title = document.getElementById('expTitleInput').value.trim();
     const desc = document.getElementById('expDescInput').value.trim();
     if (editingExpId) {
       const idx = state.timeline.findIndex((t) => t.id === editingExpId);
-      if (idx !== -1) state.timeline[idx] = { ...state.timeline[idx], period, title, desc };
+      if (idx !== -1) state.timeline[idx] = { ...state.timeline[idx], period, startYear, endYear, duration, location, title, desc };
     } else {
-      state.timeline.unshift({ id: 'exp-' + Date.now(), period, title, desc });
+      state.timeline.unshift({ id: 'exp-' + Date.now(), period, startYear, endYear, duration, location, title, desc });
     }
     saveState();
     renderTimeline();
     expModal.hidden = true;
+  });
+
+  // ===== DISCIPLINES & PIPELINE (CRAFT) EDITOR =====
+  const craftGrid = document.getElementById('craftGrid');
+  const craftModal = document.getElementById('craftModal');
+
+  function renderCraft() {
+    if (!craftGrid) return;
+    craftGrid.innerHTML = '';
+    state.craft.forEach((item, idx) => {
+      const numLabel = String(idx + 1).padStart(2, '0');
+      const card = document.createElement('div');
+      card.className = `craft-card ${item.accent || 'accent-cobalt'} tilt-card`;
+      card.innerHTML = `
+        <div class="craft-card-head">
+          <span class="craft-num">${numLabel}</span>
+          <div class="timeline-item-actions admin-only">
+            <button type="button" class="mini-action-btn craft-edit-btn">Edit</button>
+            <button type="button" class="mini-action-btn craft-del-btn">Delete</button>
+          </div>
+        </div>
+        <h3>${escapeHtml(item.title)}</h3>
+        <p>${escapeHtml(item.desc)}</p>
+        <span class="craft-tags">${escapeHtml(item.tags)}</span>
+      `;
+      card.querySelector('.craft-edit-btn').addEventListener('click', () => openCraftEditor(item.id));
+      card.querySelector('.craft-del-btn').addEventListener('click', () => {
+        state.craft = state.craft.filter((c) => c.id !== item.id);
+        saveState();
+        renderCraft();
+      });
+      attachTilt(card, 4);
+      craftGrid.appendChild(card);
+    });
+  }
+
+  function openCraftEditor(craftId = null) {
+    editingCraftId = craftId;
+    const form = document.getElementById('craftForm');
+    form.reset();
+    if (craftId) {
+      const item = state.craft.find((c) => c.id === craftId);
+      if (!item) return;
+      document.getElementById('craftModalTitle').textContent = 'Edit Discipline & Pipeline';
+      document.getElementById('craftTitleInput').value = item.title;
+      document.getElementById('craftAccentInput').value = item.accent || 'accent-cobalt';
+      document.getElementById('craftDescInput').value = item.desc;
+      document.getElementById('craftTagsInput').value = item.tags;
+    } else {
+      document.getElementById('craftModalTitle').textContent = 'Add Discipline & Pipeline';
+    }
+    craftModal.hidden = false;
+  }
+
+  document.getElementById('openAddCraftBtn')?.addEventListener('click', () => openCraftEditor(null));
+  document.getElementById('craftModalClose')?.addEventListener('click', () => { craftModal.hidden = true; });
+  craftModal?.addEventListener('click', (e) => { if (e.target === craftModal) craftModal.hidden = true; });
+  document.getElementById('craftForm')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const title = document.getElementById('craftTitleInput').value.trim();
+    const accent = document.getElementById('craftAccentInput').value;
+    const desc = document.getElementById('craftDescInput').value.trim();
+    const tags = document.getElementById('craftTagsInput').value.trim();
+    if (!title || !desc) return;
+
+    if (editingCraftId) {
+      const idx = state.craft.findIndex((c) => c.id === editingCraftId);
+      if (idx !== -1) state.craft[idx] = { ...state.craft[idx], title, accent, desc, tags };
+    } else {
+      state.craft.push({ id: 'craft-' + Date.now(), accent, title, desc, tags });
+    }
+    saveState();
+    renderCraft();
+    craftModal.hidden = true;
   });
 
   // ===== RESUME UPLOAD, PREVIEW & DOWNLOAD =====
@@ -823,9 +1118,18 @@
         </a>
         <div class="external-link-actions">
           <span class="link-tag-pill">${escapeHtml(lnk.tag || 'Portfolio')}</span>
+          <button class="mini-action-btn edit-link-btn admin-only" type="button" title="Edit Link">Edit</button>
           <button class="remove-link-btn admin-only" type="button" title="Remove Link" aria-label="Remove Link">✕</button>
         </div>
       `;
+      row.querySelector('.edit-link-btn').addEventListener('click', () => {
+        editingLinkId = lnk.id;
+        document.getElementById('newLinkTitle').value = lnk.title || '';
+        document.getElementById('newLinkUrl').value = lnk.url || '';
+        document.getElementById('newLinkTag').value = lnk.tag || '';
+        quickAddLinkForm.hidden = false;
+        document.getElementById('newLinkTitle').focus();
+      });
       row.querySelector('.remove-link-btn').addEventListener('click', () => {
         state.links = state.links.filter((item) => item.id !== lnk.id);
         saveState();
@@ -844,6 +1148,8 @@
   }
 
   document.getElementById('toggleAddLinkBtn').addEventListener('click', () => {
+    editingLinkId = null;
+    quickAddLinkForm.reset();
     quickAddLinkForm.hidden = !quickAddLinkForm.hidden;
   });
 
@@ -854,7 +1160,13 @@
     const tag = document.getElementById('newLinkTag').value.trim() || 'Website';
     if (!title || !url) return;
 
-    state.links.push({ id: 'lnk-' + Date.now(), title, url, tag });
+    if (editingLinkId) {
+      const idx = state.links.findIndex((item) => item.id === editingLinkId);
+      if (idx !== -1) state.links[idx] = { ...state.links[idx], title, url, tag };
+    } else {
+      state.links.push({ id: 'lnk-' + Date.now(), title, url, tag });
+    }
+    editingLinkId = null;
     saveState();
     renderLinks();
     e.target.reset();
@@ -936,6 +1248,13 @@
     document.getElementById('custBrandName').value = p.brandName;
     document.getElementById('custArtistName').value = p.artistName;
     document.getElementById('custRoleTag').value = p.roleTag;
+    document.getElementById('custBadge').value = p.availabilityBadge || '';
+    document.getElementById('custMetric1Value').value = p.metric1Value || '3+ Yrs';
+    document.getElementById('custMetric1Label').value = p.metric1Label || '3D Generalist Experience';
+    document.getElementById('custMetric2Value').value = p.metric2Value || 'GLB / UE5';
+    document.getElementById('custMetric2Label').value = p.metric2Label || 'Real-World & Real-Time';
+    document.getElementById('custMetric3Value').value = p.metric3Value || 'VFX • Lookdev';
+    document.getElementById('custMetric3Label').value = p.metric3Label || 'Modeling to Post-Production';
     document.getElementById('custHeroBio').value = p.heroBio;
     document.getElementById('custEmail').value = p.contactEmail;
     document.getElementById('custPhone').value = p.contactPhone;
@@ -945,6 +1264,7 @@
   }
 
   document.getElementById('openCustomizerBtn').addEventListener('click', openCustomizer);
+  document.getElementById('editHeroStatsBtn')?.addEventListener('click', openCustomizer);
   document.getElementById('closeCustomizerBtn').addEventListener('click', () => { customizerDrawer.hidden = true; });
   customizerDrawer.addEventListener('click', (e) => { if (e.target === customizerDrawer) customizerDrawer.hidden = true; });
 
@@ -953,6 +1273,13 @@
     state.profile.brandName = document.getElementById('custBrandName').value.trim() || DEFAULT_PROFILE.brandName;
     state.profile.artistName = document.getElementById('custArtistName').value.trim() || DEFAULT_PROFILE.artistName;
     state.profile.roleTag = document.getElementById('custRoleTag').value.trim() || DEFAULT_PROFILE.roleTag;
+    state.profile.availabilityBadge = document.getElementById('custBadge').value.trim() || DEFAULT_PROFILE.availabilityBadge;
+    state.profile.metric1Value = document.getElementById('custMetric1Value').value.trim() || DEFAULT_PROFILE.metric1Value;
+    state.profile.metric1Label = document.getElementById('custMetric1Label').value.trim() || DEFAULT_PROFILE.metric1Label;
+    state.profile.metric2Value = document.getElementById('custMetric2Value').value.trim() || DEFAULT_PROFILE.metric2Value;
+    state.profile.metric2Label = document.getElementById('custMetric2Label').value.trim() || DEFAULT_PROFILE.metric2Label;
+    state.profile.metric3Value = document.getElementById('custMetric3Value').value.trim() || DEFAULT_PROFILE.metric3Value;
+    state.profile.metric3Label = document.getElementById('custMetric3Label').value.trim() || DEFAULT_PROFILE.metric3Label;
     state.profile.heroBio = document.getElementById('custHeroBio').value.trim() || DEFAULT_PROFILE.heroBio;
     state.profile.contactEmail = document.getElementById('custEmail').value.trim() || DEFAULT_PROFILE.contactEmail;
     state.profile.contactPhone = document.getElementById('custPhone').value.trim() || DEFAULT_PROFILE.contactPhone;
@@ -968,6 +1295,7 @@
     state = loadState();
     renderProfile();
     renderTimeline();
+    renderCraft();
     renderWorks();
     renderLinks();
     renderResumeStatus();
@@ -985,9 +1313,104 @@
   let activeStage = 'midnight';
   let wireOverlay = false;
   let showGrid = true;
-  let exposure = 1.1;
   let useModelViewer = false;
   let customGlbMesh = null;
+  let envLightAngle = 0.0;
+  let exposure = 1.0;
+  const HDR_ENV_URL = 'assets/models/studio-softbox.hdr';
+
+  function findModelViewerScene() {
+    if (!modelViewer) return null;
+    const syms = Object.getOwnPropertySymbols(modelViewer);
+    for (const s of syms) {
+      const val = modelViewer[s];
+      if (val && typeof val === 'object' && (val.isScene || val.environment !== undefined || val.shadow !== undefined)) {
+        return val;
+      }
+    }
+    return null;
+  }
+
+  function applyEnvLightingRotation(angleRad) {
+    envLightAngle = angleRad;
+    const scene = findModelViewerScene();
+    if (scene && scene.environmentRotation) {
+      scene.environmentRotation.y = angleRad;
+      if (typeof scene.queueRender === 'function') scene.queueRender();
+    }
+    // Also rotate built-in canvas light direction smoothly
+    const deg = Math.round((((angleRad * 180) / Math.PI) % 360 + 360) % 360);
+    const hintEl = document.getElementById('viewportHint');
+    if (hintEl) {
+      hintEl.textContent = `Studio Lighting Angle: ${deg}° • Alt + Left-Drag to adjust reflections`;
+    }
+  }
+
+  function applySketchfabPbrNormalization() {
+    const mats = modelViewer?.model?.materials;
+    if (!mats || !mats.length) return;
+    mats.forEach((mat) => {
+      const pbr = mat.pbrMetallicRoughness;
+      if (!pbr || pbr.baseColorTexture || pbr.metallicRoughnessTexture) return;
+      // glTF 2.0 defaults omitted metallicFactor/roughnessFactor to 1.0 / 1.0; restore untextured metals
+      if (pbr.metallicFactor >= 0.95 && pbr.roughnessFactor >= 0.95) {
+        const [r, g, b, a] = pbr.baseColorFactor || [0.5, 0.5, 0.5, 1];
+        const maxC = Math.max(r, g, b);
+        const minC = Math.min(r, g, b);
+        const chroma = maxC - minC;
+        const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+
+        if (chroma > 0.05) {
+          // Glossy industrial painted armor / decals (safety orange, olive, tan, cables)
+          pbr.setMetallicFactor(0.18);
+          pbr.setRoughnessFactor(0.25);
+        } else if (lum > 0.24) {
+          // Bright brushed steel / silver mechanical struts & headlamps
+          pbr.setMetallicFactor(0.78);
+          pbr.setRoughnessFactor(0.22);
+        } else {
+          // Dark gunmetal frame & mechanical legs: satin graphite-steel sheen matching Sketchfab
+          if (lum < 0.09) {
+            pbr.setBaseColorFactor([
+              Math.min(1, r * 1.85 + 0.145),
+              Math.min(1, g * 1.85 + 0.155),
+              Math.min(1, b * 1.85 + 0.175),
+              a
+            ]);
+          }
+          pbr.setMetallicFactor(0.48);
+          pbr.setRoughnessFactor(0.28);
+        }
+      }
+    });
+    applyEnvLightingRotation(envLightAngle);
+  }
+
+  modelViewer?.addEventListener('load', () => {
+    applySketchfabPbrNormalization();
+    if (activeShowcaseModel) {
+      const hintEl = document.getElementById('viewportHint');
+      if (hintEl) {
+        hintEl.textContent = `${activeShowcaseModel.title} • Drag to rotate 360° • Alt + Left-Drag to rotate lighting`;
+      }
+    }
+  });
+
+  modelViewer?.addEventListener('model-visibility', (ev) => {
+    if (ev?.detail?.visible && activeShowcaseModel) {
+      const hintEl = document.getElementById('viewportHint');
+      if (hintEl && hintEl.textContent.startsWith('Loading ')) {
+        hintEl.textContent = `${activeShowcaseModel.title} • Drag to rotate 360° • Alt + Left-Drag to rotate lighting`;
+      }
+    }
+  });
+
+  modelViewer?.addEventListener('error', () => {
+    const hintEl = document.getElementById('viewportHint');
+    if (hintEl) {
+      hintEl.textContent = 'Could not load 3D mesh file — verify it is a self-contained .glb or embedded .gltf';
+    }
+  });
   let autoRotate = true;
   let zoom = 1.05;
   let rotX = 0.42;
@@ -1344,19 +1767,37 @@
     return { name: filename, verts: normVerts, faces };
   }
 
+  let activeShowcaseModel = null;
+  let currentModelViewerSrc = '';
+
   function activeMesh() {
     if (activeMeshKey === 'custom-glb' && customGlbMesh) return customGlbMesh;
     return MESH_CACHE[activeMeshKey] || MESH_CACHE.gem;
   }
 
   function updateTelemetry() {
+    const titleEl = document.getElementById('viewportModelTitle');
+    const badgeTitleEl = document.getElementById('sketchfabModelTitle');
+    const vertsEl = document.getElementById('telemetryVerts');
+    const facesEl = document.getElementById('telemetryFaces');
+    const modeEl = document.getElementById('telemetryMode');
+
+    if (useModelViewer && activeShowcaseModel) {
+      const label = activeShowcaseModel.title || activeShowcaseModel.filename || '3D Showcase Model';
+      if (titleEl) titleEl.textContent = label;
+      if (badgeTitleEl) badgeTitleEl.textContent = label;
+      if (vertsEl) vertsEl.textContent = customGlbMesh ? `VERTS: ${customGlbMesh.verts.length.toLocaleString()}` : 'FORMAT: GLTF / GLB';
+      if (facesEl) facesEl.textContent = customGlbMesh ? `FACES: ${customGlbMesh.faces.length.toLocaleString()}` : 'INTERACTIVE 360°';
+      if (modeEl) modeEl.textContent = 'SKETCHFAB 3D PBR';
+      return;
+    }
+
     const m = activeMesh();
-    document.getElementById('viewportModelTitle').textContent = m.name;
-    document.getElementById('telemetryVerts').textContent = `VERTS: ${m.verts.length.toLocaleString()}`;
-    document.getElementById('telemetryFaces').textContent = `FACES: ${m.faces.length.toLocaleString()}`;
-    document.getElementById('telemetryMode').textContent = useModelViewer
-      ? 'ENGINE: MODEL-VIEWER PBR'
-      : `SHADER: ${activeShader.toUpperCase()}`;
+    if (titleEl) titleEl.textContent = m.name;
+    if (badgeTitleEl) badgeTitleEl.textContent = m.name;
+    if (vertsEl) vertsEl.textContent = `VERTS: ${m.verts.length.toLocaleString()}`;
+    if (facesEl) facesEl.textContent = `FACES: ${m.faces.length.toLocaleString()}`;
+    if (modeEl) modeEl.textContent = `SHADER: ${activeShader.toUpperCase()}`;
   }
 
   function setViewerMode(enableModelViewer) {
@@ -1366,59 +1807,1192 @@
     updateTelemetry();
   }
 
-  async function loadGlbFileOrBlob(blobOrFile, labelName) {
-    if (glbSessionUrl) URL.revokeObjectURL(glbSessionUrl);
-    glbSessionUrl = URL.createObjectURL(blobOrFile);
+  const BUILTIN_SHOWCASE_MODELS = [
+    { id: 'drone', title: 'Cinema Drone' },
+    { id: 'gem', title: 'Jewel Polyhedron' },
+    { id: 'torus', title: 'Classic Torus' },
+    { id: 'monolith', title: 'Arch Obelisk' }
+  ];
 
-    // Parse binary .glb for telemetry + offline Canvas 3D fallback
-    if (labelName.toLowerCase().endsWith('.glb')) {
-      try {
-        const buf = await blobOrFile.arrayBuffer();
-        customGlbMesh = parseGlbBinary(buf, labelName);
-        activeMeshKey = 'custom-glb';
-      } catch {
-        // Ignore if file is glTF JSON or complex; model-viewer will handle when online
-      }
-    } else {
-      customGlbMesh = { ...MESH_CACHE.gem, name: labelName };
-      activeMeshKey = 'custom-glb';
-    }
-
-    if (window.customElements?.get('model-viewer')) {
-      modelViewer.src = glbSessionUrl;
-      setViewerMode(true);
-    } else {
-      setViewerMode(false);
-    }
-    document.getElementById('viewportHint').textContent = `Loaded ${labelName} • Drag to orbit, scroll to zoom`;
+  function makeTypedModelBlobUrl(blobOrFile, filename) {
+    const lower = (filename || '').toLowerCase();
+    const mime = lower.endsWith('.gltf') ? 'model/gltf+json' : 'model/gltf-binary';
+    const typedBlob = blobOrFile.type === mime ? blobOrFile : new Blob([blobOrFile], { type: mime });
+    return URL.createObjectURL(typedBlob);
   }
 
-  // GLB upload input & drag-and-drop
-  document.getElementById('glbUploadInput').addEventListener('change', (e) => {
-    const file = e.target.files?.[0];
-    if (file) loadGlbFileOrBlob(file, file.name);
-  });
+  function activateShowcaseModel(id) {
+    const customItem = (state.showcaseModels || []).find((m) => m.id === id);
+    const hintEl = document.getElementById('viewportHint');
+    if (customItem) {
+      const srcUrl = customItem.sessionUrl || customItem.src;
+      const alreadyLoadedSame =
+        state.activeShowcaseId === customItem.id &&
+        activeShowcaseModel?.id === customItem.id &&
+        useModelViewer &&
+        currentModelViewerSrc === srcUrl;
 
-  document.getElementById('loadSampleGlbBtn').addEventListener('click', () => {
-    document.querySelectorAll('[data-mesh]').forEach((b) => b.classList.remove('active'));
-    const blob = buildSampleGlbBlob();
-    loadGlbFileOrBlob(blob, 'valkyrie_cinema_drone.glb');
-  });
+      state.activeShowcaseId = customItem.id;
+      activeShowcaseModel = customItem;
+      customGlbMesh = null;
 
-  viewportDropZone.addEventListener('dragover', (e) => {
-    e.preventDefault();
-    viewportDropZone.classList.add('drag-over');
-  });
-  viewportDropZone.addEventListener('dragleave', () => {
-    viewportDropZone.classList.remove('drag-over');
-  });
-  viewportDropZone.addEventListener('drop', (e) => {
-    e.preventDefault();
-    viewportDropZone.classList.remove('drag-over');
-    const file = e.dataTransfer?.files?.[0];
-    if (file && /\.(glb|gltf)$/i.test(file.name)) {
-      loadGlbFileOrBlob(file, file.name);
+      if (alreadyLoadedSame) {
+        modelViewer.cameraTarget = 'auto auto auto';
+        modelViewer.cameraOrbit = '38deg 74deg auto';
+        modelViewer.fieldOfView = 'auto';
+        if (hintEl) {
+          hintEl.textContent = `${customItem.title} • Drag to rotate 360° • Alt + Left-Drag to rotate lighting`;
+        }
+        renderShowcaseModelPills();
+        return;
+      }
+
+      if (hintEl) hintEl.textContent = `Loading ${customItem.title}...`;
+
+      const applyCustomViewer = () => {
+        if (glbSessionUrl && glbSessionUrl !== srcUrl && glbSessionUrl.startsWith('blob:') && !customItem.sessionUrl) {
+          URL.revokeObjectURL(glbSessionUrl);
+        }
+        if (currentModelViewerSrc && currentModelViewerSrc !== srcUrl) {
+          modelViewer.removeAttribute('src');
+        }
+        currentModelViewerSrc = srcUrl;
+        if (customItem.poster) modelViewer.poster = customItem.poster;
+        else modelViewer.removeAttribute('poster');
+        modelViewer.setAttribute('environment-image', HDR_ENV_URL);
+        modelViewer.setAttribute('tone-mapping', 'aces');
+        const isCompactMobile = window.matchMedia('(max-width: 960px)').matches || navigator.maxTouchPoints > 0;
+        modelViewer.shadowIntensity = isCompactMobile ? 0.65 : 1;
+        modelViewer.shadowSoftness = isCompactMobile ? 0.25 : 0.72;
+        if (isCompactMobile && 'minimumRenderScale' in modelViewer) {
+          modelViewer.minimumRenderScale = 0.72;
+        }
+        modelViewer.autoRotate = autoRotate;
+        modelViewer.exposure = exposure;
+        modelViewer.cameraTarget = 'auto auto auto';
+        modelViewer.cameraOrbit = '38deg 74deg auto';
+        modelViewer.fieldOfView = 'auto';
+        modelViewer.setAttribute('src', srcUrl);
+        setViewerMode(true);
+        if (modelViewer.loaded && hintEl && state.activeShowcaseId === customItem.id) {
+          hintEl.textContent = `${customItem.title} • Drag to rotate 360° • Alt + Left-Drag to rotate lighting`;
+        }
+      };
+
+      if (window.customElements?.get('model-viewer')) {
+        applyCustomViewer();
+      } else {
+        currentModelViewerSrc = srcUrl;
+        modelViewer.setAttribute('src', srcUrl);
+        if (customItem.poster) modelViewer.poster = customItem.poster;
+        setViewerMode(false);
+        window.customElements?.whenDefined?.('model-viewer').then(() => {
+          if (state.activeShowcaseId === customItem.id) {
+            applyCustomViewer();
+          }
+        });
+      }
+    } else {
+      const visibleBuiltins = BUILTIN_SHOWCASE_MODELS.filter((b) => !(state.hiddenBuiltinModels || []).includes(b.id));
+      const builtin = visibleBuiltins.find((b) => b.id === id) || visibleBuiltins[0] || BUILTIN_SHOWCASE_MODELS[0];
+      state.activeShowcaseId = builtin.id;
+      activeShowcaseModel = null;
+      currentModelViewerSrc = '';
+      activeMeshKey = builtin.id;
+      if (modelViewer) {
+        modelViewer.autoRotate = false;
+        modelViewer.removeAttribute('src');
+      }
+      setViewerMode(false);
+      if (hintEl) hintEl.textContent = 'Drag to rotate 360° • Scroll to zoom • Alt + Left-Drag to rotate lighting';
     }
+    renderShowcaseModelPills();
+  }
+
+  function renderShowcaseModelPills() {
+    const container = document.getElementById('showcaseModelPills');
+    if (!container) return;
+    container.innerHTML = '';
+
+    (state.showcaseModels || []).forEach((model) => {
+      const wrap = document.createElement('span');
+      wrap.className = 'showcase-pill-wrap';
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `ctrl-pill${state.activeShowcaseId === model.id ? ' active' : ''}`;
+      btn.textContent = model.title;
+      btn.addEventListener('click', () => {
+        activateShowcaseModel(model.id);
+        saveState();
+      });
+
+      const editBtn = document.createElement('button');
+      editBtn.type = 'button';
+      editBtn.className = 'edit-glb-btn admin-only';
+      editBtn.title = 'Edit showcased 3D model';
+      editBtn.textContent = '✎';
+      editBtn.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        openGlbEditor(model.id);
+      });
+
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'remove-glb-btn admin-only';
+      delBtn.title = 'Delete showcased 3D model';
+      delBtn.textContent = '✕';
+      delBtn.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        pendingGlbFiles.delete(model.id);
+        idbDeleteGlb(model.id);
+        if (model.sessionUrl && model.sessionUrl.startsWith('blob:')) {
+          URL.revokeObjectURL(model.sessionUrl);
+        }
+        state.showcaseModels = state.showcaseModels.filter((m) => m.id !== model.id);
+        if (state.activeShowcaseId === model.id) {
+          const nextBuiltin = BUILTIN_SHOWCASE_MODELS.find((b) => !(state.hiddenBuiltinModels || []).includes(b.id));
+          state.activeShowcaseId = state.showcaseModels[0]?.id || nextBuiltin?.id || 'drone';
+        }
+        saveState();
+        activateShowcaseModel(state.activeShowcaseId);
+      });
+
+      wrap.appendChild(btn);
+      wrap.appendChild(editBtn);
+      wrap.appendChild(delBtn);
+      container.appendChild(wrap);
+    });
+
+    BUILTIN_SHOWCASE_MODELS.filter((b) => !(state.hiddenBuiltinModels || []).includes(b.id)).forEach((b) => {
+      const wrap = document.createElement('span');
+      wrap.className = 'showcase-pill-wrap';
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `ctrl-pill${state.activeShowcaseId === b.id ? ' active' : ''}`;
+      btn.textContent = b.title;
+      btn.addEventListener('click', () => {
+        activateShowcaseModel(b.id);
+        saveState();
+      });
+
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'remove-glb-btn admin-only';
+      delBtn.title = 'Remove model from showcase';
+      delBtn.textContent = '✕';
+      delBtn.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        if (!Array.isArray(state.hiddenBuiltinModels)) state.hiddenBuiltinModels = [];
+        if (!state.hiddenBuiltinModels.includes(b.id)) state.hiddenBuiltinModels.push(b.id);
+        if (state.activeShowcaseId === b.id) {
+          const remaining = BUILTIN_SHOWCASE_MODELS.find((x) => !state.hiddenBuiltinModels.includes(x.id));
+          state.activeShowcaseId = state.showcaseModels[0]?.id || remaining?.id || 'drone';
+        }
+        saveState();
+        activateShowcaseModel(state.activeShowcaseId);
+      });
+
+      wrap.appendChild(btn);
+      wrap.appendChild(delBtn);
+      container.appendChild(wrap);
+    });
+  }
+
+  // Admin-only GLB / GLTF Add & Edit Modal
+  const glbModal = document.getElementById('glbModal');
+  const glbAdminForm = document.getElementById('glbAdminForm');
+  const glbFormFeedback = document.getElementById('glbFormFeedback');
+
+  function openGlbEditor(glbId = null) {
+    editingGlbId = glbId;
+    glbAdminForm?.reset();
+    if (glbFormFeedback) glbFormFeedback.textContent = '';
+    if (glbId) {
+      const existing = (state.showcaseModels || []).find((m) => m.id === glbId);
+      if (!existing) return;
+      document.getElementById('glbModalTitle').textContent = 'Edit Showcased 3D Model';
+      document.getElementById('glbModelTitleInput').value = existing.title || '';
+      document.getElementById('glbAdminUrlInput').value =
+        existing.src && !existing.src.startsWith('data:') ? existing.src : '';
+      document.getElementById('glbSetDefaultInput').checked = state.activeShowcaseId === existing.id;
+    } else {
+      document.getElementById('glbModalTitle').textContent = 'Add / Change Showcased .GLB Model';
+      document.getElementById('glbSetDefaultInput').checked = true;
+    }
+    glbModal.hidden = false;
+  }
+
+  document.getElementById('glbAdminFileInput')?.addEventListener('change', () => {
+    const file = document.getElementById('glbAdminFileInput').files?.[0];
+    if (file) {
+      document.getElementById('glbAdminUrlInput').value = '';
+      if (!document.getElementById('glbModelTitleInput').value.trim()) {
+        document.getElementById('glbModelTitleInput').value = file.name.replace(/\.(glb|gltf|fbx|zip)$/i, '');
+      }
+      if (glbFormFeedback) glbFormFeedback.textContent = '';
+    }
+  });
+
+  async function ensureJsZip() {
+    if (window.JSZip) return window.JSZip;
+    const urls = [
+      'https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js',
+      'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js'
+    ];
+    for (const src of urls) {
+      try {
+        await new Promise((res, rej) => {
+          const s = document.createElement('script');
+          s.src = src;
+          s.onload = res;
+          s.onerror = rej;
+          document.head.appendChild(s);
+        });
+        if (window.JSZip) return window.JSZip;
+      } catch { /* try fallback */ }
+    }
+    throw new Error('Could not load ZIP extractor (JSZip). Check internet connection.');
+  }
+
+  async function convertFbxOrZipToGlbFile(file, onStatus) {
+    const status = (msg) => { if (onStatus) onStatus(msg); };
+    status('Loading 3D converter engine...');
+    const [THREE, { FBXLoader }, { GLTFExporter }, { GLTFLoader }, { TGALoader }] = await Promise.all([
+      import('three'),
+      import('three/addons/loaders/FBXLoader.js'),
+      import('three/addons/exporters/GLTFExporter.js'),
+      import('three/addons/loaders/GLTFLoader.js'),
+      import('three/addons/loaders/TGALoader.js')
+    ]);
+
+    const lowerName = file.name.toLowerCase();
+    const isZip = lowerName.endsWith('.zip');
+    const createdBlobUrls = [];
+    const textureByPath = new Map();
+    const textureByBase = new Map();
+    const textureByStem = new Map();
+    const textureEntries = [];
+    let mainBuffer = null;
+    let mainKind = lowerName.endsWith('.fbx') ? 'fbx' : 'glb';
+    let mainName = file.name;
+
+    if (isZip) {
+      const JSZipLib = await ensureJsZip();
+      status('Extracting FBX & textures from ZIP...');
+      const zip = await JSZipLib.loadAsync(file);
+      const entries = Object.values(zip.files).filter((z) => !z.dir && !z.name.startsWith('__MACOSX'));
+
+      const fbxEntry = entries.find((z) => z.name.toLowerCase().endsWith('.fbx'));
+      const gltfEntry = !fbxEntry ? entries.find((z) => /\.(glb|gltf)$/i.test(z.name)) : null;
+      if (!fbxEntry && !gltfEntry) {
+        throw new Error('No .fbx, .glb, or .gltf file found inside the ZIP.');
+      }
+
+      const imgMimeMap = {
+        png: 'image/png',
+        jpg: 'image/jpeg',
+        jpeg: 'image/jpeg',
+        webp: 'image/webp',
+        bmp: 'image/bmp',
+        tga: 'image/x-tga'
+      };
+
+      for (const entry of entries) {
+        const ename = entry.name;
+        const elower = ename.toLowerCase();
+        const ext = elower.split('.').pop();
+        if (imgMimeMap[ext] || elower.endsWith('.bin')) {
+          const blob = await entry.async('blob');
+          const mime = imgMimeMap[ext] || 'application/octet-stream';
+          const typed = blob.type === mime ? blob : new Blob([blob], { type: mime });
+          const url = URL.createObjectURL(typed);
+          createdBlobUrls.push(url);
+          const cleanPath = elower.replace(/\\/g, '/').replace(/^\.\//, '');
+          const base = cleanPath.split('/').pop();
+          const stem = base.replace(/\.[^.]+$/, '');
+          textureByPath.set(cleanPath, url);
+          textureByBase.set(base, url);
+          if (imgMimeMap[ext] && !textureByStem.has(stem)) {
+            textureByStem.set(stem, { url, ext, base });
+          }
+          if (imgMimeMap[ext]) {
+            textureEntries.push({ path: cleanPath, base, stem, url, ext });
+          }
+        }
+      }
+
+      if (fbxEntry) {
+        mainKind = 'fbx';
+        mainName = fbxEntry.name.split('/').pop();
+        mainBuffer = await fbxEntry.async('arraybuffer');
+      } else {
+        mainKind = gltfEntry.name.toLowerCase().endsWith('.gltf') ? 'gltf' : 'glb';
+        mainName = gltfEntry.name.split('/').pop();
+        mainBuffer = await gltfEntry.async('arraybuffer');
+      }
+    } else {
+      mainBuffer = await file.arrayBuffer();
+      mainKind = 'fbx';
+    }
+
+    const manager = new THREE.LoadingManager();
+    const tgaLoaderInstance = new TGALoader(manager);
+    manager.addHandler(/\.tga$/i, tgaLoaderInstance);
+    manager.setURLModifier((requestedUrl) => {
+      if (!requestedUrl || requestedUrl.startsWith('data:') || requestedUrl.startsWith('blob:')) {
+        return requestedUrl;
+      }
+      let decoded = requestedUrl;
+      try { decoded = decodeURIComponent(requestedUrl); } catch { /* keep raw */ }
+      const norm = decoded.toLowerCase().replace(/\\/g, '/').replace(/^\.\//, '');
+      if (textureByPath.has(norm)) return textureByPath.get(norm);
+      const base = norm.split('/').pop();
+      if (textureByBase.has(base)) return textureByBase.get(base);
+      const stem = base.replace(/\.[^.]+$/, '');
+      if (textureByStem.has(stem)) return textureByStem.get(stem).url;
+      return requestedUrl;
+    });
+
+    let parsedRoot = null;
+    await new Promise((resolve, reject) => {
+      let anyStarted = false;
+      let resolved = false;
+      const done = () => {
+        if (!resolved) {
+          resolved = true;
+          resolve();
+        }
+      };
+      manager.onStart = () => { anyStarted = true; };
+      if (mainKind === 'fbx') {
+        manager.onLoad = () => done();
+      }
+      manager.onError = () => { /* missing secondary map shouldn't hard-abort conversion */ };
+      try {
+        if (mainKind === 'fbx') {
+          const fbxLoader = new FBXLoader(manager);
+          parsedRoot = fbxLoader.parse(mainBuffer, '');
+          setTimeout(() => { if (!anyStarted) done(); }, 150);
+          setTimeout(done, 10000);
+        } else {
+          const gltfLoader = new GLTFLoader(manager);
+          gltfLoader.parse(mainBuffer, '', (gltf) => {
+            parsedRoot = gltf.scene;
+            done();
+          }, reject);
+          setTimeout(done, 10000);
+        }
+      } catch (err) {
+        reject(err);
+      }
+    });
+
+    const rootObj = parsedRoot;
+    if (!rootObj) throw new Error('Could not parse 3D geometry.');
+
+    // Convert any DataTexture (e.g. from TGALoader) into CanvasTexture and cap >2048px textures for smooth mobile GPU FPS
+    function ensureExportableTexture(tex, isSrgb) {
+      if (!tex) return null;
+      const MAX_TEX_DIM = 2048;
+      if (tex.isDataTexture && tex.image?.data && tex.image.width && tex.image.height) {
+        const w = tex.image.width;
+        const h = tex.image.height;
+        const c = document.createElement('canvas');
+        c.width = w;
+        c.height = h;
+        const cctx = c.getContext('2d');
+        const imgData = cctx.createImageData(w, h);
+        imgData.data.set(tex.image.data);
+        cctx.putImageData(imgData, 0, 0);
+        let targetCanvas = c;
+        if (Math.max(w, h) > MAX_TEX_DIM) {
+          const scale = MAX_TEX_DIM / Math.max(w, h);
+          const dc = document.createElement('canvas');
+          dc.width = Math.max(1, Math.round(w * scale));
+          dc.height = Math.max(1, Math.round(h * scale));
+          dc.getContext('2d').drawImage(c, 0, 0, dc.width, dc.height);
+          targetCanvas = dc;
+        }
+        const ct = new THREE.CanvasTexture(targetCanvas);
+        ct.colorSpace = isSrgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+        ct.flipY = tex.flipY;
+        ct.wrapS = tex.wrapS;
+        ct.wrapT = tex.wrapT;
+        ct.needsUpdate = true;
+        return ct;
+      }
+      const img = tex.image;
+      const iw = img?.naturalWidth || img?.width || 0;
+      const ih = img?.naturalHeight || img?.height || 0;
+      if (img && Math.max(iw, ih) > MAX_TEX_DIM) {
+        const scale = MAX_TEX_DIM / Math.max(iw, ih);
+        const dc = document.createElement('canvas');
+        dc.width = Math.max(1, Math.round(iw * scale));
+        dc.height = Math.max(1, Math.round(ih * scale));
+        dc.getContext('2d').drawImage(img, 0, 0, dc.width, dc.height);
+        const ct = new THREE.CanvasTexture(dc);
+        ct.colorSpace = isSrgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+        ct.flipY = tex.flipY;
+        ct.wrapS = tex.wrapS;
+        ct.wrapT = tex.wrapT;
+        ct.needsUpdate = true;
+        return ct;
+      }
+      tex.colorSpace = isSrgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+      return tex;
+    }
+
+    status(`Combining ${mainName} with textures/ maps & packing .GLB...`);
+    const texLoader = new THREE.TextureLoader();
+    const texCache = new Map();
+
+    const QUALIFIER_TOKEN_RE = /^(1k|2k|4k|8k|512|1024|2048|4096|8bit|16bit|32bit|opengl|directx|dx|gl|srgb|linear|raw|lod\d+)$/;
+    const SLOT_TAIL_RE = /^(base_color|basecolor|base_col|albedo|diffuse|diff|color|col|bc|alb|normal|norm|nrm|nor|normalgl|normaldx|nm|height|bump|disp|displacement|bmp|hgt|glossiness|gloss|gls|roughness|rough|rgh|metallic|metalness|metal|met|mtl|ao|ambientocclusion|ambient_occlusion|occlusion|occ|opacity|alpha|transp|transparency|cutout|mask|op|emissive|emit|emission|glow|selfillum|em|specular|spec|spc|refl|reflection|reflectivity|ior|fresnel|cavity|curvature|thickness|orm|arm|rma|n|h|r|g|m|a|d|c)$/;
+
+    function splitCamelAndLower(s) {
+      return (s || '').replace(/([a-z0-9])([A-Z])/g, '$1 $2').toLowerCase();
+    }
+
+    function classifySlot(baseName) {
+      const stem = splitCamelAndLower(baseName).replace(/\.[^.]+$/, '');
+      const parts = stem.split(/[^a-z0-9]+/).filter(Boolean);
+      while (parts.length > 1 && QUALIFIER_TOKEN_RE.test(parts[parts.length - 1])) {
+        parts.pop();
+      }
+      const last = parts[parts.length - 1] || '';
+      const lastTwo = parts.slice(-2).join('_');
+
+      // 1. Check explicit slot suffix at the end of the filename first (prevents e.g. Metal_BaseColor matching metallic)
+      if (/^(base_color|basecolor|base_col|albedo|diffuse|diff|color|col|bc|alb|d|c)$/.test(last) || /^(base_color|base_col)$/.test(lastTwo)) return 'albedo';
+      if (/^(normal|norm|nrm|nor|normalgl|normaldx|nm|n)$/.test(last) || /^(normal_gl|normal_dx|normal_opengl|normal_directx)$/.test(lastTwo)) return 'normal';
+      if (/^(height|bump|disp|displacement|bmp|hgt|h)$/.test(last)) return 'height';
+      if (/^(glossiness|gloss|gls|g)$/.test(last)) return 'glossiness';
+      if (/^(roughness|rough|rgh|r)$/.test(last)) return 'roughness';
+      if (/^(metallic|metalness|metal|met|mtl|m)$/.test(last)) return 'metallic';
+      if (/^(ao|ambientocclusion|ambient_occlusion|occlusion|occ)$/.test(last) || /^(ambient_occlusion)$/.test(lastTwo)) return 'ao';
+      if (/^(opacity|alpha|transp|transparency|cutout|mask|op|a)$/.test(last)) return 'opacity';
+      if (/^(emissive|emit|emission|glow|selfillum|em)$/.test(last)) return 'emissive';
+      if (/^(specular|spec|spc|refl|reflection|reflectivity|ior|fresnel|cavity|curvature|thickness|orm|arm|rma)$/.test(last)) return 'specular';
+
+      // 2. Fallback: explicit full slot names anywhere in stem (unambiguous words before generic words)
+      if (/(basecolor|base_color|albedo|diffuse)/.test(stem)) return 'albedo';
+      if (/(normal|nrm|normalgl|normaldx)/.test(stem)) return 'normal';
+      if (/(roughness|rough)/.test(stem)) return 'roughness';
+      if (/(glossiness|gloss)/.test(stem)) return 'glossiness';
+      if (/(metallic|metalness)/.test(stem)) return 'metallic';
+      if (/(height|displacement|bump)/.test(stem)) return 'height';
+      if (/(ambientocclusion|ambient_occlusion|occlusion|_ao\b|\bao_)/.test(stem)) return 'ao';
+      if (/(opacity|transparency|cutout)/.test(stem)) return 'opacity';
+      if (/(emissive|emission)/.test(stem)) return 'emissive';
+      if (/(specular|reflection|curvature|cavity)/.test(stem)) return 'specular';
+      if (/(_col|_diff|_color)/.test(stem)) return 'albedo';
+      return 'unclassified';
+    }
+
+    function extractTexturePrefixKey(baseName) {
+      const stem = splitCamelAndLower(baseName).replace(/\.[^.]+$/, '');
+      const parts = stem.split(/[^a-z0-9]+/).filter(Boolean);
+      while (parts.length > 1 && (QUALIFIER_TOKEN_RE.test(parts[parts.length - 1]) || SLOT_TAIL_RE.test(parts[parts.length - 1]))) {
+        parts.pop();
+      }
+      return parts.join('_');
+    }
+
+    textureEntries.forEach((t) => {
+      t.slot = classifySlot(t.base);
+      t.prefixKey = extractTexturePrefixKey(t.base);
+    });
+
+    const albedoCandidates = textureEntries.filter((t) => t.slot === 'albedo' || t.slot === 'unclassified');
+
+    // Track which materials belong to which meshes; only use mesh names unique to a single material
+    const meshNameToMats = new Map();
+    const matToAllMeshNames = new Map();
+    rootObj.traverse((child) => {
+      if (!child.isMesh || !child.material) return;
+      const list = Array.isArray(child.material) ? child.material : [child.material];
+      const uniqueList = Array.from(new Set(list));
+      if (child.name) {
+        if (!meshNameToMats.has(child.name)) meshNameToMats.set(child.name, new Set());
+        uniqueList.forEach((m) => meshNameToMats.get(child.name).add(m));
+      }
+      uniqueList.forEach((m) => {
+        if (!matToAllMeshNames.has(m)) matToAllMeshNames.set(m, new Set());
+        if (child.name) matToAllMeshNames.get(m).add(child.name);
+      });
+    });
+
+    const isMultiMat = matToAllMeshNames.size > 1;
+    const matToMeshNames = new Map();
+    matToAllMeshNames.forEach((meshSet, m) => {
+      const uniqueMeshes = [];
+      meshSet.forEach((mName) => {
+        const owners = meshNameToMats.get(mName);
+        if (!isMultiMat || !owners || owners.size === 1) {
+          uniqueMeshes.push(mName);
+        }
+      });
+      matToMeshNames.set(m, uniqueMeshes);
+    });
+    const allowGlobalFallback = !isMultiMat;
+
+    // Group texture entries by material prefix (e.g. table_wood, table_metal) so maps never cross-contaminate
+    const prefixGroupsMap = new Map();
+    textureEntries.forEach((t) => {
+      const gKey = t.prefixKey || t.stem;
+      if (!prefixGroupsMap.has(gKey)) {
+        prefixGroupsMap.set(gKey, {
+          key: gKey,
+          tokens: gKey.split('_').filter((x) => x.length >= 2),
+          slots: new Map()
+        });
+      }
+      const grp = prefixGroupsMap.get(gKey);
+      if (!grp.slots.has(t.slot)) grp.slots.set(t.slot, t);
+    });
+    const prefixGroups = Array.from(prefixGroupsMap.values());
+
+    // Identify generic shared words across materials/textures (e.g. "table" or "chair" appearing in all texture groups)
+    const commonNoiseTokens = new Set(['model', 'mesh', 'obj', 'geo', 'poly', 'props', 'asset']);
+    const groupDocFreq = new Map();
+    prefixGroups.forEach((g) => {
+      const uniqueToks = new Set(g.tokens);
+      uniqueToks.forEach((tok) => groupDocFreq.set(tok, (groupDocFreq.get(tok) || 0) + 1));
+    });
+    groupDocFreq.forEach((cnt, tok) => {
+      if (isMultiMat && ((prefixGroups.length === 2 && cnt === 2) || (prefixGroups.length >= 3 && cnt >= Math.ceil(prefixGroups.length * 0.75)))) {
+        commonNoiseTokens.add(tok);
+      }
+    });
+
+    function extractSearchTokens(rawStr) {
+      const clean = splitCamelAndLower(rawStr)
+        .replace(/\b(material|lambert|phong|blinn|standard|surface|ai standard surface|principled|vraymtl|mat)\b/g, ' ')
+        .replace(/[^a-z0-9]+/g, ' ')
+        .trim();
+      const rawTokens = clean.split(/\s+/).filter((t) => t.length >= 2);
+      const distinctive = [];
+      rawTokens.forEach((t) => {
+        if (!commonNoiseTokens.has(t)) distinctive.push(t);
+        const stripped = t.replace(/\d+$/, '');
+        if (stripped.length >= 3 && stripped !== t && !commonNoiseTokens.has(stripped)) {
+          distinctive.push(stripped);
+        }
+      });
+      return distinctive.length ? distinctive : (isMultiMat ? [] : rawTokens);
+    }
+
+    function scoreTokensAgainstGroup(matToks, meshToks, grp) {
+      let score = 0;
+      const gStem = grp.key;
+      const gTokSet = new Set(grp.tokens);
+      matToks.forEach((tok) => {
+        if (gTokSet.has(tok)) score += tok.length * 4;
+        else if (gStem.includes(tok)) score += tok.length * 2;
+      });
+      meshToks.forEach((tok) => {
+        if (gTokSet.has(tok)) score += tok.length * 2;
+        else if (gStem.includes(tok)) score += tok.length;
+      });
+      return score;
+    }
+
+    function getMatchHintName(m) {
+      const meshNames = (matToMeshNames.get(m) || []).join(' ');
+      const mapName = m.map?.name ? m.map.name.replace(/\.[^.]+$/, '') : '';
+      return `${m.name || ''} ${mapName} ${meshNames}`.trim();
+    }
+
+    function findZipMapStrict(matName, slotTarget, allowGlobal) {
+      const pool = slotTarget === 'albedo'
+        ? albedoCandidates
+        : textureEntries.filter((t) => t.slot === slotTarget);
+      if (!pool.length) return null;
+
+      const tokensToSearch = extractSearchTokens(matName);
+      if (tokensToSearch.length) {
+        let bestEntry = null;
+        let bestScore = 0;
+        for (const t of pool) {
+          let score = 0;
+          const tToks = new Set((t.prefixKey || t.stem).split(/[^a-z0-9]+/));
+          for (const tok of tokensToSearch) {
+            if (tToks.has(tok)) score += tok.length * 2;
+            else if ((t.prefixKey || t.stem).includes(tok)) score += tok.length;
+          }
+          if (score > bestScore) {
+            bestScore = score;
+            bestEntry = t;
+          }
+        }
+        if (bestEntry) return bestEntry;
+      }
+      // Never force one material's map onto unrelated materials of a multi-material mesh
+      if (allowGlobal) {
+        return pool[0];
+      }
+      return null;
+    }
+
+    function inspectOpacityMode(opacityTex) {
+      const img = opacityTex?.image;
+      const w = img?.naturalWidth || img?.width;
+      const h = img?.naturalHeight || img?.height;
+      if (!w || !h) return 'MASK';
+      const sw = Math.min(96, w);
+      const sh = Math.min(96, h);
+      const c = document.createElement('canvas');
+      c.width = sw; c.height = sh;
+      const ctx2 = c.getContext('2d');
+      ctx2.imageSmoothingEnabled = false;
+      ctx2.drawImage(img, 0, 0, sw, sh);
+      const d = ctx2.getImageData(0, 0, sw, sh).data;
+      let hasAlphaChannel = false;
+      for (let i = 0; i < d.length; i += 4) {
+        if (d[i + 3] < 245) { hasAlphaChannel = true; break; }
+      }
+      let midtones = 0;
+      let minVal = 255;
+      const total = sw * sh;
+      for (let i = 0; i < d.length; i += 4) {
+        const v = hasAlphaChannel ? d[i + 3] : Math.round(0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]);
+        if (v < minVal) minVal = v;
+        if (v > 32 && v < 224) midtones += 1;
+      }
+      if (minVal >= 245) return 'OPAQUE';
+      return (midtones / total) > 0.22 ? 'BLEND' : 'MASK';
+    }
+
+    // Convert a grayscale height map texture into a 1:1 unscaled tangent-space Normal Map for GLTF
+    function heightTexToNormalTex(heightTex, strength = 1.0) {
+      const img = heightTex?.image;
+      const w = img?.naturalWidth || img?.width;
+      const h = img?.naturalHeight || img?.height;
+      if (!w || !h) return null;
+      const srcCanvas = document.createElement('canvas');
+      srcCanvas.width = w;
+      srcCanvas.height = h;
+      const sctx = srcCanvas.getContext('2d');
+      sctx.drawImage(img, 0, 0, w, h);
+      const src = sctx.getImageData(0, 0, w, h).data;
+
+      const outCanvas = document.createElement('canvas');
+      outCanvas.width = w;
+      outCanvas.height = h;
+      const octx = outCanvas.getContext('2d');
+      const outData = octx.createImageData(w, h);
+      const dst = outData.data;
+
+      const sample = (x, y) => {
+        const cx = (x + w) % w;
+        const cy = (y + h) % h;
+        return src[(cy * w + cx) * 4] / 255.0;
+      };
+
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          const tl = sample(x - 1, y - 1), t = sample(x, y - 1), tr = sample(x + 1, y - 1);
+          const l = sample(x - 1, y), r = sample(x + 1, y);
+          const bl = sample(x - 1, y + 1), b = sample(x, y + 1), br = sample(x + 1, y + 1);
+          const dx = (tr + 2 * r + br) - (tl + 2 * l + bl);
+          const dy = (bl + 2 * b + br) - (tl + 2 * t + tr);
+          let nx = -dx * strength;
+          let ny = -dy * strength;
+          let nz = 1.0;
+          const len = Math.hypot(nx, ny, nz) || 1;
+          nx /= len; ny /= len; nz /= len;
+          const idx = (y * w + x) * 4;
+          dst[idx] = Math.round((nx * 0.5 + 0.5) * 255);
+          dst[idx + 1] = Math.round((ny * 0.5 + 0.5) * 255);
+          dst[idx + 2] = Math.round((nz * 0.5 + 0.5) * 255);
+          dst[idx + 3] = 255;
+        }
+      }
+      octx.putImageData(outData, 0, 0);
+      const ntex = new THREE.CanvasTexture(outCanvas);
+      ntex.colorSpace = THREE.NoColorSpace;
+      ntex.flipY = heightTex.flipY;
+      ntex.needsUpdate = true;
+      return ntex;
+    }
+
+    // Bake grayscale Opacity map into BaseColor alpha channel so glTF/GLB supports crisp cutouts/sheers
+    function bakeOpacityIntoAlbedo(albedoTex, opacityTex, fallbackColor) {
+      const oImg = opacityTex?.image;
+      const ow = oImg?.naturalWidth || oImg?.width;
+      const oh = oImg?.naturalHeight || oImg?.height;
+      if (!ow || !oh) return albedoTex;
+
+      const aImg = albedoTex?.image;
+      const w = aImg?.naturalWidth || aImg?.width || ow;
+      const h = aImg?.naturalHeight || aImg?.height || oh;
+
+      const c = document.createElement('canvas');
+      c.width = w;
+      c.height = h;
+      const ctx2 = c.getContext('2d');
+      if (aImg) {
+        ctx2.drawImage(aImg, 0, 0, w, h);
+      } else {
+        const col = fallbackColor || { r: 1, g: 1, b: 1 };
+        ctx2.fillStyle = `rgb(${Math.round(col.r * 255)}, ${Math.round(col.g * 255)}, ${Math.round(col.b * 255)})`;
+        ctx2.fillRect(0, 0, w, h);
+      }
+      const oc = document.createElement('canvas');
+      oc.width = w;
+      oc.height = h;
+      const octx = oc.getContext('2d');
+      octx.drawImage(oImg, 0, 0, w, h);
+
+      const rgba = ctx2.getImageData(0, 0, w, h);
+      const mask = octx.getImageData(0, 0, w, h).data;
+      let useAlphaChannel = false;
+      for (let i = 0; i < mask.length; i += 4) {
+        if (mask[i + 3] < 245) { useAlphaChannel = true; break; }
+      }
+      for (let i = 0; i < rgba.data.length; i += 4) {
+        rgba.data[i + 3] = useAlphaChannel
+          ? mask[i + 3]
+          : Math.round(0.299 * mask[i] + 0.587 * mask[i + 1] + 0.114 * mask[i + 2]);
+      }
+      ctx2.putImageData(rgba, 0, 0);
+      const baked = new THREE.CanvasTexture(c);
+      baked.colorSpace = THREE.SRGBColorSpace;
+      baked.flipY = albedoTex ? albedoTex.flipY : opacityTex.flipY;
+      baked.needsUpdate = true;
+      return baked;
+    }
+
+    async function loadTex(entry, isSrgb) {
+      if (!entry?.url) return null;
+      const cacheKey = `${entry.url}|${isSrgb ? 'srgb' : 'lin'}`;
+      if (texCache.has(cacheKey)) return texCache.get(cacheKey);
+      const tex = await new Promise((res) => {
+        if (entry.ext === 'tga') {
+          tgaLoaderInstance.load(
+            entry.url,
+            (loaded) => res(ensureExportableTexture(loaded, isSrgb)),
+            undefined,
+            () => res(null)
+          );
+        } else {
+          texLoader.load(
+            entry.url,
+            (loaded) => {
+              loaded.colorSpace = isSrgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+              loaded.flipY = true;
+              loaded.needsUpdate = true;
+              res(loaded);
+            },
+            undefined,
+            () => res(null)
+          );
+        }
+      });
+      texCache.set(cacheKey, tex);
+      return tex;
+    }
+
+    // Convert a Maya/V-Ray Glossiness or Specular map into inverted PBR Roughness (1 - Gloss)
+    function glossTexToRoughnessTex(glossTex) {
+      const img = glossTex?.image;
+      const w = img?.naturalWidth || img?.width;
+      const h = img?.naturalHeight || img?.height;
+      if (!w || !h) return null;
+      const c = document.createElement('canvas');
+      c.width = w;
+      c.height = h;
+      const ctx2 = c.getContext('2d');
+      ctx2.drawImage(img, 0, 0, w, h);
+      const rgba = ctx2.getImageData(0, 0, w, h);
+      for (let i = 0; i < rgba.data.length; i += 4) {
+        const lum = Math.round(0.299 * rgba.data[i] + 0.587 * rgba.data[i + 1] + 0.114 * rgba.data[i + 2]);
+        const rgh = 255 - lum;
+        rgba.data[i] = rgh;
+        rgba.data[i + 1] = rgh;
+        rgba.data[i + 2] = rgh;
+        rgba.data[i + 3] = 255;
+      }
+      ctx2.putImageData(rgba, 0, 0);
+      const rtex = new THREE.CanvasTexture(c);
+      rtex.colorSpace = THREE.NoColorSpace;
+      rtex.flipY = glossTex.flipY;
+      rtex.needsUpdate = true;
+      return rtex;
+    }
+
+    const materialList = Array.from(matToMeshNames.keys());
+
+    // Exclusive group assignment for multi-material models so distinct materials never mix into one texture set
+    const matAssignedGroup = new Map();
+    const claimedGroups = new Set();
+    if (isMultiMat && prefixGroups.length > 0) {
+      // 1. Pre-claim groups for materials that already have a valid embedded map matching a prefix group
+      materialList.forEach((m) => {
+        const hasEmbedded = Boolean(m.map && m.map.image && (m.map.image.width > 0 || m.map.image.naturalWidth > 0));
+        if (hasEmbedded && m.map.name) {
+          const pk = extractTexturePrefixKey(m.map.name);
+          const grp = prefixGroups.find((g) => g.key === pk || g.key === m.map.name.toLowerCase().replace(/\.[^.]+$/, ''));
+          if (grp && !claimedGroups.has(grp)) {
+            matAssignedGroup.set(m, grp);
+            claimedGroups.add(grp);
+          }
+        }
+      });
+
+      // 2. Score all unassigned (material, group) pairs and assign best exclusive matches greedily
+      const candidates = [];
+      materialList.forEach((m) => {
+        if (matAssignedGroup.has(m)) return;
+        const mapStem = m.map?.name ? m.map.name.replace(/\.[^.]+$/, '') : '';
+        const matToks = extractSearchTokens(`${m.name || ''} ${mapStem}`);
+        const meshToks = extractSearchTokens((matToMeshNames.get(m) || []).join(' '));
+        prefixGroups.forEach((grp) => {
+          if (claimedGroups.has(grp)) return;
+          const sc = scoreTokensAgainstGroup(matToks, meshToks, grp);
+          if (sc > 0) candidates.push({ m, grp, sc });
+        });
+      });
+      candidates.sort((a, b) => b.sc - a.sc);
+      candidates.forEach(({ m, grp }) => {
+        if (!matAssignedGroup.has(m) && !claimedGroups.has(grp)) {
+          matAssignedGroup.set(m, grp);
+          claimedGroups.add(grp);
+        }
+      });
+
+      // 3. Pair remaining unmatched materials with unused texture groups 1-to-1 (e.g. generic Maya names like lambert2/phong1)
+      const unmatchedMats = materialList.filter((m) => !matAssignedGroup.has(m));
+      const unusedGroups = prefixGroups.filter((g) => !claimedGroups.has(g) && (g.slots.has('albedo') || g.slots.has('unclassified') || g.slots.has('normal')));
+      if (unmatchedMats.length > 0 && unusedGroups.length > 0) {
+        const pairCount = Math.min(unmatchedMats.length, unusedGroups.length);
+        for (let i = 0; i < pairCount; i++) {
+          matAssignedGroup.set(unmatchedMats[i], unusedGroups[i]);
+          claimedGroups.add(unusedGroups[i]);
+        }
+      }
+    }
+
+    const resolvedMapsByMat = new Map();
+    await Promise.all(materialList.map(async (m) => {
+      const grp = matAssignedGroup.get(m) || null;
+      const matchHint = getMatchHintName(m);
+      const hasValidMap = Boolean(m.map && m.map.image && (m.map.image.width > 0 || m.map.image.naturalWidth > 0));
+      const pickSlot = (slotTarget, fallbackAllow) => {
+        if (grp) {
+          if (grp.slots.has(slotTarget)) return grp.slots.get(slotTarget);
+          if (slotTarget === 'albedo' && grp.slots.has('unclassified')) return grp.slots.get('unclassified');
+          const loose = findZipMapStrict(matchHint, slotTarget, false);
+          if (loose) {
+            const ownerGrp = prefixGroups.find((g) => g !== grp && claimedGroups.has(g) && g.slots.get(slotTarget) === loose);
+            if (!ownerGrp) return loose;
+          }
+          return null;
+        }
+        return findZipMapStrict(matchHint, slotTarget, fallbackAllow);
+      };
+      const [albedoTex, roughTex, glossTex, metalTex, normalTex, heightTex, aoTex, opacityTex, emissiveTex] = await Promise.all([
+        !hasValidMap ? loadTex(pickSlot('albedo', allowGlobalFallback), true) : null,
+        !m.roughnessMap ? loadTex(pickSlot('roughness', !isMultiMat), false) : null,
+        !m.roughnessMap ? loadTex(pickSlot('glossiness', !isMultiMat), false) : null,
+        !m.metalnessMap ? loadTex(pickSlot('metallic', !isMultiMat), false) : null,
+        !m.normalMap ? loadTex(pickSlot('normal', !isMultiMat), false) : null,
+        !m.normalMap ? loadTex(pickSlot('height', !isMultiMat), false) : null,
+        !m.aoMap ? loadTex(pickSlot('ao', !isMultiMat), false) : null,
+        !m.alphaMap ? loadTex(pickSlot('opacity', !isMultiMat), false) : null,
+        !m.emissiveMap ? loadTex(pickSlot('emissive', !isMultiMat), true) : null
+      ]);
+      resolvedMapsByMat.set(m, { albedoTex, roughTex, glossTex, metalTex, normalTex, heightTex, aoTex, opacityTex, emissiveTex });
+    }));
+
+    let packedTexCount = 0;
+    const seenPacked = new Set();
+
+    rootObj.traverse((child) => {
+      if (!child.isMesh || !child.material) return;
+      const mats = Array.isArray(child.material) ? child.material : [child.material];
+      const converted = mats.map((m) => {
+        const extra = resolvedMapsByMat.get(m) || {};
+        if (m.isMeshStandardMaterial && mainKind !== 'fbx') {
+          if (m.map) m.map = ensureExportableTexture(m.map, true);
+          else if (extra.albedoTex) m.map = extra.albedoTex;
+          if (!m.normalMap && extra.normalTex) m.normalMap = extra.normalTex;
+          if (!m.normalMap && extra.heightTex) m.normalMap = heightTexToNormalTex(extra.heightTex, 1.0);
+          if (!m.roughnessMap && extra.roughTex) { m.roughnessMap = extra.roughTex; m.roughness = 1.0; }
+          else if (!m.roughnessMap && extra.glossTex) {
+            const convRgh = glossTexToRoughnessTex(extra.glossTex);
+            if (convRgh) { m.roughnessMap = convRgh; m.roughness = 1.0; }
+          }
+          if (!m.metalnessMap && extra.metalTex) { m.metalnessMap = extra.metalTex; m.metalness = 1.0; }
+          if (!m.aoMap && extra.aoTex) m.aoMap = extra.aoTex;
+          if (extra.opacityTex) {
+            const mode = inspectOpacityMode(extra.opacityTex);
+            if (mode !== 'OPAQUE') {
+              m.map = bakeOpacityIntoAlbedo(m.map, extra.opacityTex, m.color);
+              m.transparent = mode === 'BLEND';
+              m.alphaTest = mode === 'MASK' ? 0.5 : 0.02;
+              if (mode === 'MASK') m.side = THREE.DoubleSide;
+            }
+          }
+          if (!m.emissiveMap && extra.emissiveTex) m.emissiveMap = extra.emissiveTex;
+          [m.map, m.normalMap, m.roughnessMap, m.metalnessMap, m.aoMap, m.emissiveMap].forEach((tx) => {
+            if (tx && !seenPacked.has(tx)) {
+              seenPacked.add(tx);
+              packedTexCount += 1;
+            }
+          });
+          return m;
+        }
+
+        const existingValidMap = (m.map && m.map.image && (m.map.image.width > 0 || m.map.image.naturalWidth > 0))
+          ? ensureExportableTexture(m.map, true)
+          : null;
+        let finalMap = existingValidMap || extra.albedoTex || null;
+        const opacitySource = ensureExportableTexture(m.alphaMap || extra.opacityTex, false);
+        let opacityMode = null;
+        if (opacitySource) {
+          opacityMode = inspectOpacityMode(opacitySource);
+          if (opacityMode !== 'OPAQUE') {
+            finalMap = bakeOpacityIntoAlbedo(finalMap, opacitySource, m.color);
+          }
+        }
+
+        let finalNormalMap = ensureExportableTexture(m.normalMap || extra.normalTex, false);
+        const heightSource = extra.heightTex || (m.bumpMap ? ensureExportableTexture(m.bumpMap, false) : null);
+        if (!finalNormalMap && heightSource) {
+          finalNormalMap = heightTexToNormalTex(heightSource, 1.0);
+        }
+
+        const finalAoMap = ensureExportableTexture(m.aoMap || extra.aoTex, false);
+        const finalEmissiveMap = ensureExportableTexture(m.emissiveMap || extra.emissiveTex, true);
+        const finalMetalMap = ensureExportableTexture(m.metalnessMap || extra.metalTex, false);
+        let finalRoughMap = ensureExportableTexture(m.roughnessMap || extra.roughTex, false);
+        if (!finalRoughMap && extra.glossTex) {
+          finalRoughMap = glossTexToRoughnessTex(extra.glossTex);
+        }
+
+        [finalMap, finalNormalMap, finalAoMap, finalEmissiveMap, finalMetalMap, finalRoughMap].forEach((tx) => {
+          if (tx && !seenPacked.has(tx)) {
+            seenPacked.add(tx);
+            packedTexCount += 1;
+          }
+        });
+
+        // Keep exact BaseColor texture values (factor 1,1,1) when mapped, or exact authored material color when unmapped
+        const baseCol = finalMap ? new THREE.Color(0xffffff) : (m.color ? m.color.clone() : new THREE.Color(0xffffff));
+        const emissiveCol = m.emissive ? m.emissive.clone() : new THREE.Color(0x000000);
+        if (!finalEmissiveMap && (emissiveCol.r + emissiveCol.g + emissiveCol.b) > 2.4) {
+          emissiveCol.setRGB(0, 0, 0);
+        }
+
+        const rawShininess = m.shininess !== undefined ? m.shininess : 22;
+        const defaultRoughness = m.roughness !== undefined
+          ? m.roughness
+          : Math.max(0.0, Math.min(1.0, 1.0 - Math.sqrt(Math.max(0, rawShininess) / 100)));
+        const matOpacity = m.opacity !== undefined ? m.opacity : 1;
+        // Solid materials must stay OPAQUE (no Z-sort collapse); cutouts use alphaMode MASK; only genuine midtone glass uses BLEND
+        const hasActiveOpacity = opacitySource && opacityMode && opacityMode !== 'OPAQUE';
+        const useBlend = hasActiveOpacity ? (opacityMode === 'BLEND') : (Boolean(m.transparent) && matOpacity < 0.99);
+        const useAlphaTest = hasActiveOpacity && opacityMode === 'MASK' ? 0.5 : (useBlend ? 0.02 : 0);
+
+        const std = new THREE.MeshStandardMaterial({
+          name: m.name || 'PBR_Material',
+          color: baseCol,
+          map: finalMap,
+          normalMap: finalNormalMap,
+          normalScale: m.normalScale ? m.normalScale.clone() : new THREE.Vector2(1, 1),
+          aoMap: finalAoMap,
+          emissive: emissiveCol,
+          emissiveMap: finalEmissiveMap,
+          transparent: useBlend,
+          alphaTest: useAlphaTest,
+          opacity: matOpacity,
+          side: opacityMode === 'MASK' ? THREE.DoubleSide : (m.side !== undefined ? m.side : THREE.FrontSide),
+          roughnessMap: finalRoughMap,
+          metalnessMap: finalMetalMap,
+          roughness: finalRoughMap ? 1.0 : defaultRoughness,
+          metalness: finalMetalMap ? 1.0 : (m.metalness !== undefined ? m.metalness : 0.0),
+          vertexColors: Boolean(m.vertexColors && child.geometry?.attributes?.color)
+        });
+        return std;
+      });
+      child.material = Array.isArray(child.material) ? converted : converted[0];
+    });
+
+    // Normalize huge/tiny FBX units (e.g. cm -> meters) cleanly before GLB export
+    const box = new THREE.Box3().setFromObject(rootObj);
+    const size = new THREE.Vector3();
+    box.getSize(size);
+    const maxDim = Math.max(size.x, size.y, size.z, 0.0001);
+    if (maxDim > 20 || maxDim < 0.2) {
+      const targetScale = 2.5 / maxDim;
+      rootObj.scale.multiplyScalar(targetScale);
+    }
+
+    // Ensure every texture image is decoded before GLTFExporter serializes PNGs
+    const decodeWaiters = [];
+    rootObj.traverse((child) => {
+      if (!child.isMesh || !child.material) return;
+      const mats = Array.isArray(child.material) ? child.material : [child.material];
+      mats.forEach((m) => {
+        ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'emissiveMap'].forEach((prop) => {
+          const img = m[prop]?.image;
+          if (img && typeof img.decode === 'function') {
+            decodeWaiters.push(img.decode().catch(() => {}));
+          }
+        });
+      });
+    });
+    if (decodeWaiters.length) await Promise.all(decodeWaiters);
+
+    status(`Packing ${materialList.length} material(s), ${packedTexCount} texture map(s) into binary .GLB...`);
+    if (modelViewer) {
+      modelViewer.setAttribute('data-pack-summary', `${materialList.length} mats / ${packedTexCount} maps`);
+    }
+    const exporter = new GLTFExporter();
+    const glbArrayBuffer = await exporter.parseAsync(rootObj, { binary: true });
+
+    createdBlobUrls.forEach((u) => URL.revokeObjectURL(u));
+    const baseOutName = mainName.replace(/\.(fbx|gltf|glb|zip)$/i, '').toLowerCase().replace(/[^a-z0-9._-]+/g, '-') || 'converted-model';
+    const glbFileName = `${baseOutName}.glb`;
+    return new File([glbArrayBuffer], glbFileName, { type: 'model/gltf-binary' });
+  }
+
+  document.getElementById('openGlbModalBtn')?.addEventListener('click', () => openGlbEditor(null));
+  document.getElementById('glbModalClose')?.addEventListener('click', () => { glbModal.hidden = true; });
+  glbModal?.addEventListener('click', (e) => { if (e.target === glbModal) glbModal.hidden = true; });
+
+  glbAdminForm?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const titleInput = document.getElementById('glbModelTitleInput').value.trim();
+    const rawFile = document.getElementById('glbAdminFileInput').files?.[0];
+    const urlInput = document.getElementById('glbAdminUrlInput').value.trim();
+    const setDefault = document.getElementById('glbSetDefaultInput').checked;
+    const submitBtn = document.getElementById('glbSaveSubmitBtn');
+    const existing = editingGlbId ? (state.showcaseModels || []).find((m) => m.id === editingGlbId) : null;
+    if (!rawFile && !urlInput && !existing) {
+      if (glbFormFeedback) glbFormFeedback.textContent = 'Please select a .ZIP (FBX + textures), .FBX, .GLB, or .GLTF file.';
+      return;
+    }
+
+    let file = rawFile;
+    if (rawFile && /\.(zip|fbx)$/i.test(rawFile.name)) {
+      if (submitBtn) submitBtn.disabled = true;
+      try {
+        file = await convertFbxOrZipToGlbFile(rawFile, (msg) => {
+          if (glbFormFeedback) glbFormFeedback.textContent = msg;
+        });
+      } catch (err) {
+        if (glbFormFeedback) glbFormFeedback.textContent = `Conversion error: ${err.message}`;
+        if (submitBtn) submitBtn.disabled = false;
+        return;
+      } finally {
+        if (submitBtn) submitBtn.disabled = false;
+      }
+    }
+
+    const id = existing ? existing.id : 'glb-' + Date.now();
+    const safeName = file
+      ? file.name.toLowerCase().replace(/[^a-z0-9._-]+/g, '-')
+      : (existing?.filename || '');
+    const displayTitle = titleInput || (rawFile ? rawFile.name.replace(/\.(glb|gltf|fbx|zip)$/i, '') : (existing?.title || 'Custom 3D Model'));
+
+    let srcVal = urlInput || existing?.src || '';
+    let sessionUrl = existing?.sessionUrl || '';
+    let clearPoster = false;
+
+    if (file) {
+      // Check if a .gltf relies on external .bin or image URIs that would fail when uploaded solo
+      if (file.name.toLowerCase().endsWith('.gltf')) {
+        try {
+          const textSample = await file.text();
+          const parsedGltf = JSON.parse(textSample);
+          const externalRefs = [
+            ...(parsedGltf.buffers || []),
+            ...(parsedGltf.images || [])
+          ].filter((item) => item && item.uri && !item.uri.startsWith('data:'));
+          if (externalRefs.length > 0) {
+            if (glbFormFeedback) {
+              glbFormFeedback.textContent = `This .gltf references external file "${externalRefs[0].uri}". Please bundle it in a .ZIP or export as .glb!`;
+            }
+            return;
+          }
+        } catch {
+          if (glbFormFeedback) glbFormFeedback.textContent = 'Invalid .gltf file. Please upload a valid .glb, .zip, or embedded .gltf.';
+          return;
+        }
+      }
+
+      if (sessionUrl && sessionUrl.startsWith('blob:')) URL.revokeObjectURL(sessionUrl);
+      sessionUrl = makeTypedModelBlobUrl(file, safeName);
+      clearPoster = true;
+      await idbPutGlb(id, safeName, file);
+
+      if (file.size <= 1_400_000) {
+        srcVal = await new Promise((resolve) => {
+          const r = new FileReader();
+          r.onload = () => resolve(String(r.result));
+          r.readAsDataURL(file);
+        });
+      } else {
+        srcVal = `assets/models/${safeName}`;
+        pendingGlbFiles.set(id, { filename: safeName, file });
+      }
+    }
+
+    const entry = {
+      ...(existing || {}),
+      id,
+      title: displayTitle,
+      filename: safeName || displayTitle,
+      src: srcVal,
+      ...(sessionUrl ? { sessionUrl } : {})
+    };
+    if (clearPoster) delete entry.poster;
+
+    if (existing) {
+      const idx = state.showcaseModels.findIndex((m) => m.id === existing.id);
+      if (idx !== -1) state.showcaseModels[idx] = entry;
+    } else {
+      state.showcaseModels.unshift(entry);
+    }
+    if (setDefault) state.activeShowcaseId = id;
+    editingGlbId = null;
+    saveState();
+    activateShowcaseModel(setDefault ? id : (state.activeShowcaseId || id));
+    glbModal.hidden = true;
+  });
+
+  // Alt + Left-Click + Drag rotates HDR studio lighting in real time (Sketchfab style)
+  let altLightingDrag = false;
+  let altLastX = 0;
+  viewportDropZone.addEventListener('pointerdown', (e) => {
+    if (e.altKey && e.button === 0) {
+      altLightingDrag = true;
+      altLastX = e.clientX;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      viewportDropZone.setPointerCapture(e.pointerId);
+    }
+  }, true);
+  viewportDropZone.addEventListener('pointermove', (e) => {
+    if (!altLightingDrag) return;
+    const dx = e.clientX - altLastX;
+    altLastX = e.clientX;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    applyEnvLightingRotation(envLightAngle + dx * 0.015);
+  }, true);
+  viewportDropZone.addEventListener('pointerup', (e) => {
+    if (!altLightingDrag) return;
+    altLightingDrag = false;
+    e.stopImmediatePropagation();
+  }, true);
+
+  viewportDropZone.addEventListener('dblclick', () => {
+    document.getElementById('resetCameraBtn')?.click();
   });
 
   // Canvas Resize & Render Loop
@@ -1613,6 +3187,17 @@
     requestAnimationFrame(render3DFrame);
   }
 
+  // Pause offscreen turntable rotation on mobile/desktop so WebGL doesn't drain FPS during page scroll
+  if (modelViewer && 'IntersectionObserver' in window) {
+    const mvObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!useModelViewer) return;
+        modelViewer.autoRotate = entry.isIntersecting ? autoRotate : false;
+      });
+    }, { threshold: 0.08 });
+    mvObserver.observe(modelViewer);
+  }
+
   // Viewport Controls
   canvas.addEventListener('pointerdown', (e) => {
     dragging = true;
@@ -1632,56 +3217,49 @@
   canvas.addEventListener('wheel', (e) => {
     e.preventDefault();
     zoom = Math.max(0.65, Math.min(1.75, zoom - Math.sign(e.deltaY) * 0.06));
-    document.getElementById('zoomSlider').value = zoom.toFixed(2);
   }, { passive: false });
-
-  document.querySelectorAll('[data-mesh]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('[data-mesh]').forEach((b) => b.classList.remove('active'));
-      btn.classList.add('active');
-      activeMeshKey = btn.dataset.mesh;
-      setViewerMode(false);
-    });
-  });
 
   document.querySelectorAll('[data-shader]').forEach((btn) => {
     btn.addEventListener('click', () => {
       document.querySelectorAll('[data-shader]').forEach((b) => b.classList.remove('active'));
       btn.classList.add('active');
       activeShader = btn.dataset.shader;
-      setViewerMode(false);
-    });
-  });
-
-  document.querySelectorAll('[data-stage]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('[data-stage]').forEach((b) => b.classList.remove('active'));
-      btn.classList.add('active');
-      activeStage = btn.dataset.stage;
-      viewportDropZone.classList.remove('theme-midnight', 'theme-ivory', 'theme-blueprint');
-      viewportDropZone.classList.add(`theme-${activeStage}`);
+      if (activeShowcaseModel && useModelViewer && modelViewer) {
+        modelViewer.style.filter = activeShader === 'clay' ? 'grayscale(1) contrast(1.12) brightness(1.06)' : '';
+        updateTelemetry();
+      } else {
+        if (modelViewer) modelViewer.style.filter = '';
+        setViewerMode(false);
+      }
     });
   });
 
   const wireOverlayBtn = document.getElementById('wireOverlayBtn');
-  wireOverlayBtn.addEventListener('click', () => {
-    wireOverlay = !wireOverlay;
-    wireOverlayBtn.classList.toggle('active', wireOverlay);
-    setViewerMode(false);
-  });
+  if (wireOverlayBtn) {
+    wireOverlayBtn.addEventListener('click', () => {
+      wireOverlay = !wireOverlay;
+      wireOverlayBtn.classList.toggle('active', wireOverlay);
+      setViewerMode(false);
+    });
+  }
 
   const gridToggleBtn = document.getElementById('gridToggleBtn');
-  gridToggleBtn.addEventListener('click', () => {
-    showGrid = !showGrid;
-    gridToggleBtn.classList.toggle('active', showGrid);
-    gridToggleBtn.textContent = `3D Grid: ${showGrid ? 'ON' : 'OFF'}`;
-  });
+  if (gridToggleBtn) {
+    gridToggleBtn.addEventListener('click', () => {
+      showGrid = !showGrid;
+      gridToggleBtn.classList.toggle('active', showGrid);
+      gridToggleBtn.textContent = `3D Grid: ${showGrid ? 'ON' : 'OFF'}`;
+    });
+  }
 
-  document.getElementById('zoomSlider').addEventListener('input', (e) => {
+  document.getElementById('zoomSlider')?.addEventListener('input', (e) => {
     zoom = parseFloat(e.target.value);
+    if (useModelViewer && modelViewer) {
+      modelViewer.fieldOfView = `${Math.round(50 / zoom)}deg`;
+    }
   });
 
-  document.getElementById('exposureSlider').addEventListener('input', (e) => {
+  document.getElementById('exposureSlider')?.addEventListener('input', (e) => {
     exposure = parseFloat(e.target.value);
     modelViewer.exposure = exposure;
   });
@@ -1690,9 +3268,9 @@
     rotX = 0.42;
     rotY = 0.65;
     zoom = 1.05;
-    document.getElementById('zoomSlider').value = '1.05';
-    if (useModelViewer && typeof modelViewer.resetTurntableRotation === 'function') {
-      modelViewer.cameraOrbit = 'auto auto auto';
+    if (useModelViewer && modelViewer) {
+      modelViewer.cameraOrbit = '38deg 74deg auto';
+      modelViewer.fieldOfView = 'auto';
     }
   });
 
@@ -1721,12 +3299,30 @@
       .replace(/"/g, '&quot;');
   }
 
-  // Init
+  // Init + Hydrate any large local .glb / .gltf uploads stored in IndexedDB
   renderProfile();
   renderTimeline();
+  renderCraft();
   renderWorks();
   renderLinks();
   renderResumeStatus();
-  updateTelemetry();
+  activateShowcaseModel(state.activeShowcaseId || DEFAULT_ACTIVE_SHOWCASE);
+  idbGetAllGlb().then((records) => {
+    if (!records.length) return;
+    let updated = false;
+    records.forEach((rec) => {
+      const m = (state.showcaseModels || []).find((x) => x.id === rec.id);
+      if (m && rec.blob) {
+        m.sessionUrl = makeTypedModelBlobUrl(rec.blob, rec.filename || m.filename);
+        if (m.src && m.src.startsWith('assets/models/')) {
+          pendingGlbFiles.set(m.id, { filename: rec.filename || m.filename, file: rec.blob });
+        }
+        updated = true;
+      }
+    });
+    if (updated && state.activeShowcaseId) {
+      activateShowcaseModel(state.activeShowcaseId);
+    }
+  });
   requestAnimationFrame(render3DFrame);
 })();

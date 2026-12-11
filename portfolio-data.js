@@ -5,6 +5,12 @@ window.PORTFOLIO_DATA = {
     "roleTag": "3D Generalist & 3D Artist",
     "availabilityBadge": "Classic Elegance • Open for 3D Commissions",
     "heroBio": "Creative and detail-oriented 3D Generalist with 3+ years of experience in 3D modeling, texturing, realistic rendering, and cinematic lighting using Blender, ZBrush, Substance Painter, Photoshop, and Unreal Engine 5.",
+    "metric1Value": "3+ Yrs",
+    "metric1Label": "3D Generalist Experience",
+    "metric2Value": "GLB / UE5",
+    "metric2Label": "Real-World & Real-Time",
+    "metric3Value": "VFX • Lookdev",
+    "metric3Label": "Modeling to Post-Production",
     "contactEmail": "karthick9159093247@gmail.com",
     "contactPhone": "+91 9159093247",
     "contactLocation": "Tiruchirappalli, Tamilnadu, India - 621214",
@@ -40,6 +46,47 @@ window.PORTFOLIO_DATA = {
       "period": "Apr 2023 • Jul 2014",
       "title": "Education & Certifications",
       "desc": "Diploma in Electrical and Electronics Engineering (Apr 2023) • Diploma in MS-Office, India (2014)."
+    }
+  ],
+  "activeShowcaseId": "glb-robot-izhevsk",
+  "hiddenBuiltinModels": [],
+  "showcaseModels": [
+    {
+      "id": "glb-robot-izhevsk",
+      "title": "Robot Izhevsk Mechanics",
+      "filename": "robot-izhevsk-mechanics.gltf",
+      "src": "assets/models/robot-izhevsk-mechanics.gltf",
+      "poster": "assets/models/robot-izhevsk-mechanics-thumb.jpg"
+    }
+  ],
+  "craft": [
+    {
+      "id": "craft-1",
+      "accent": "accent-cobalt",
+      "title": "3D Modeling & Sculpting",
+      "desc": "Detailed hard-surface props, drones, environments, and organic sculpts built with clean topology.",
+      "tags": "Blender • ZBrush • Animation"
+    },
+    {
+      "id": "craft-2",
+      "accent": "accent-terracotta",
+      "title": "Texturing & Lookdev",
+      "desc": "PBR surface authoring, layered materials, and crisp texture workflows for photorealistic assets.",
+      "tags": "Substance Painter • Photoshop"
+    },
+    {
+      "id": "craft-3",
+      "accent": "accent-emerald",
+      "title": "Real-World & UE5 Renders",
+      "desc": "Immersive scenes, real-time Unreal Engine 5 environments, and interactive GLB showcase builds.",
+      "tags": "Unreal Engine 5 • Realworld Rendering"
+    },
+    {
+      "id": "craft-4",
+      "accent": "accent-gold",
+      "title": "Cinematic Lighting & VFX",
+      "desc": "Atmospheric studio lighting, VFX integration, and polished post-production visual finishing.",
+      "tags": "Cinematic Lighting • VFX • Post Production"
     }
   ],
   "links": [

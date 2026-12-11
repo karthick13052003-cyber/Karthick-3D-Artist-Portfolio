@@ -685,6 +685,13 @@ html:not([data-theme="classic"]) .metric-card strong {
   color: var(--ink-soft);
 }
 
+.hero-admin-row {
+  margin-top: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 /* 3D Artist Photo Frame */
 .hero-stage {
   perspective: 1200px;
@@ -871,11 +878,14 @@ html:not([data-theme="classic"]) .metric-card strong {
 
 .viewport-stage {
   position: relative;
-  height: 480px;
+  height: 520px;
+  contain: layout paint style;
+  transform: translateZ(0);
   background:
-    radial-gradient(circle at 25% 25%, rgba(37, 78, 219, 0.2), transparent 55%),
-    radial-gradient(circle at 80% 75%, rgba(217, 93, 57, 0.18), transparent 52%),
-    linear-gradient(180deg, #10131e 0%, #191e2e 100%);
+    radial-gradient(circle at 50% 42%, rgba(255, 245, 232, 0.14) 0%, transparent 45%),
+    radial-gradient(circle at 20% 20%, rgba(217, 160, 91, 0.12) 0%, transparent 48%),
+    radial-gradient(circle at 82% 78%, rgba(185, 28, 28, 0.14) 0%, transparent 50%),
+    radial-gradient(circle at 50% 46%, #454952 0%, #25282f 54%, #13151a 100%);
   cursor: grab;
   overflow: hidden;
   transition: background 0.35s ease;
@@ -910,7 +920,7 @@ html:not([data-theme="classic"]) .metric-card strong {
 
 .viewport-hud-top {
   position: absolute;
-  top: 14px;
+  bottom: 14px;
   right: 14px;
   display: flex;
   gap: 8px;
@@ -952,14 +962,118 @@ model-viewer.glb-model-viewer {
 model-viewer.glb-model-viewer {
   background: transparent;
   --poster-color: transparent;
+  touch-action: pan-y;
+}
+
+/* Sketchfab-Style Floating Creator Badge & Showcase Controls */
+.sketchfab-creator-badge {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 14px 6px 6px;
+  border-radius: var(--radius-pill);
+  background: rgba(14, 12, 16, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(10px);
+  color: #f6f2ea;
+  max-width: calc(100% - 210px);
+}
+
+.sketchfab-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1.5px solid var(--gold);
+  flex-shrink: 0;
+}
+
+.sketchfab-creator-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.sketchfab-creator-meta strong {
+  font-size: 0.84rem;
+  line-height: 1.15;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sketchfab-creator-meta span {
+  font-size: 0.7rem;
+  color: rgba(246, 242, 234, 0.72);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sketchfab-creator-meta em {
+  font-style: normal;
+  color: var(--gold);
+}
+
+.showcase-label-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.showcase-pill-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.remove-glb-btn,
+.edit-glb-btn {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--ink-soft);
+  font-size: 0.68rem;
+  cursor: pointer;
+}
+
+.edit-glb-btn:hover {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+.remove-glb-btn:hover {
+  border-color: var(--terracotta);
+  color: var(--terracotta);
+}
+
+.checkbox-inline-row {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+}
+
+.checkbox-inline-row input[type="checkbox"] {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--cobalt-bright);
 }
 
 .viewport-hint {
   position: absolute;
   bottom: 14px;
-  left: 50%;
-  transform: translateX(-50%);
-  max-width: calc(100% - 24px);
+  left: 14px;
+  max-width: calc(100% - 220px);
   padding: 6px 14px;
   border-radius: var(--radius-pill);
   background: rgba(17, 19, 26, 0.78);
@@ -1228,6 +1342,14 @@ html[data-theme="classic"] .work-media {
   padding-top: 6px;
 }
 
+.work-card-admin {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--border);
+}
+
 .work-palette span {
   width: 18px;
   height: 18px;
@@ -1244,12 +1366,21 @@ html[data-theme="classic"] .work-media {
 }
 
 .craft-card {
+  display: flex;
+  flex-direction: column;
   background: var(--bg-card);
   border: 1px solid var(--border);
   border-top: 4px solid var(--cobalt-bright);
   border-radius: var(--radius-md);
   padding: 22px;
   box-shadow: var(--shadow-soft);
+}
+
+.craft-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
 }
 
 .accent-terracotta { border-top-color: var(--terracotta); }
@@ -1924,6 +2055,34 @@ html:not([data-theme="classic"]) .link-tag-pill {
 }
 
 @media (max-width: 960px) {
+  .orb {
+    filter: none;
+    opacity: 0.14;
+    background: radial-gradient(circle, currentColor 0%, transparent 70%);
+  }
+
+  .orb-cobalt { color: var(--cobalt-bright); background: radial-gradient(circle, var(--cobalt-bright) 0%, transparent 68%); }
+  .orb-terracotta { color: var(--terracotta); background: radial-gradient(circle, var(--terracotta) 0%, transparent 68%); }
+  .orb-gold { color: var(--gold); background: radial-gradient(circle, var(--gold) 0%, transparent 68%); }
+  .orb-emerald { color: var(--emerald); background: radial-gradient(circle, var(--emerald) 0%, transparent 68%); }
+
+  .site-header,
+  .hud-chip-btn,
+  .sketchfab-creator-badge,
+  .viewport-hint {
+    backdrop-filter: none;
+  }
+
+  .site-header {
+    background: var(--bg-elevated);
+  }
+
+  .hud-chip-btn,
+  .sketchfab-creator-badge,
+  .viewport-hint {
+    background: rgba(14, 15, 20, 0.9);
+  }
+
   .hero-grid,
   .works-grid,
   .craft-grid,
@@ -1985,6 +2144,28 @@ html:not([data-theme="classic"]) .link-tag-pill {
   }
 
   .viewport-stage {
-    height: 350px;
+    height: 360px;
+  }
+
+  .sketchfab-creator-badge {
+    top: 10px;
+    left: 10px;
+    max-width: calc(100% - 20px);
+  }
+
+  .viewport-hint {
+    left: 10px;
+    bottom: 50px;
+    max-width: calc(100% - 20px);
+    padding: 4px 10px;
+    font-size: 0.68rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .viewport-hud-top {
+    bottom: 10px;
+    right: 10px;
   }
 }

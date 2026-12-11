@@ -3,16 +3,25 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Drone Studio — Classic 3D Artist Portfolio &amp; GLB Studio</title>
+  <title>Drone Studio — Classic 3D Artist Portfolio &amp; 3D Showcase</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
     href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,700&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
     rel="stylesheet"
   />
-  <!-- Optional rich PBR GLB viewer when online; falls back automatically to built-in offline binary GLB engine -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/"
+      }
+    }
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+  <!-- Optional rich PBR GLB viewer when online; falls back automatically to built-in offline engine -->
   <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"></script>
-  <link rel="stylesheet" href="styles.css?v=8" />
+  <link rel="stylesheet" href="styles.css?v=36" />
 </head>
 <body>
   <div class="ambient-backdrop" aria-hidden="true">
@@ -40,7 +49,7 @@
           </button>
           <nav id="mobileNavMenu" class="mobile-nav-menu" aria-label="Mobile Quick Navigation" hidden>
             <a href="#top" class="mobile-nav-link">Home</a>
-            <a href="#studio3d" class="mobile-nav-link">GLB Viewer</a>
+            <a href="#studio3d" class="mobile-nav-link">3D Showcase</a>
             <a href="#showcase" class="mobile-nav-link">Projects</a>
             <a href="#resume-hub" class="mobile-nav-link">Resume &amp; Links</a>
             <a href="#craft" class="mobile-nav-link">Craft</a>
@@ -58,7 +67,7 @@
       </div>
 
       <nav class="nav-links" aria-label="Primary Navigation">
-        <a href="#studio3d">GLB Viewer</a>
+        <a href="#studio3d">3D Showcase</a>
         <a href="#showcase">Projects</a>
         <a href="#resume-hub">Resume &amp; Links</a>
         <a href="#craft">Craft</a>
@@ -97,23 +106,26 @@
 
           <div class="hero-cta-row">
             <a href="#showcase" class="btn btn-primary">View 3D Projects</a>
-            <a href="#studio3d" class="btn btn-outline">Open GLB Viewer</a>
+            <a href="#studio3d" class="btn btn-outline">Open 3D Showcase</a>
             <a href="#resume-hub" class="btn btn-outline">Resume &amp; Links</a>
           </div>
 
           <div class="hero-metrics">
             <div class="metric-card">
-              <strong>3+ Yrs</strong>
-              <span>3D Generalist Experience</span>
+              <strong data-bind="metric1Value">3+ Yrs</strong>
+              <span data-bind="metric1Label">3D Generalist Experience</span>
             </div>
             <div class="metric-card">
-              <strong>GLB / UE5</strong>
-              <span>Real-World &amp; Real-Time</span>
+              <strong data-bind="metric2Value">GLB / UE5</strong>
+              <span data-bind="metric2Label">Real-World &amp; Real-Time</span>
             </div>
             <div class="metric-card">
-              <strong>VFX • Lookdev</strong>
-              <span>Modeling to Post-Production</span>
+              <strong data-bind="metric3Value">VFX • Lookdev</strong>
+              <span data-bind="metric3Label">Modeling to Post-Production</span>
             </div>
+          </div>
+          <div class="hero-admin-row admin-only">
+            <button id="editHeroStatsBtn" class="mini-action-btn" type="button">✎ Edit Years, Stats &amp; Hero Info</button>
           </div>
         </div>
 
@@ -161,38 +173,38 @@
     <div class="classic-ribbon" aria-hidden="true">
       <div class="ribbon-track">
         <span>◆ DIGITAL SCULPTING</span>
-        <span>◆ INTERACTIVE GLB VIEWER</span>
+        <span>◆ INTERACTIVE 3D SHOWCASE</span>
         <span>◆ ARCHITECTURAL VISUALIZATION</span>
         <span>◆ HARD-SURFACE MODELING</span>
         <span>◆ ALL-IN-ONE PORTFOLIO &amp; RESUME</span>
         <span>◆ COLORFUL CLASSIC LOOKDEV</span>
         <span>◆ DIGITAL SCULPTING</span>
-        <span>◆ INTERACTIVE GLB VIEWER</span>
+        <span>◆ INTERACTIVE 3D SHOWCASE</span>
         <span>◆ ARCHITECTURAL VISUALIZATION</span>
         <span>◆ HARD-SURFACE MODELING</span>
       </div>
     </div>
 
-    <!-- INTERACTIVE GLB + 3D STUDIO VIEWPORT -->
+    <!-- SKETCHFAB-STYLE 3D MODEL SHOWCASE -->
     <section id="studio3d" class="section studio-section">
       <div class="container">
         <div class="section-header">
           <div>
-            <span class="section-kicker">INTERACTIVE .GLB &amp; 3D TURNTABLE</span>
-            <h2 class="section-title">Live <span class="italic-accent">GLB Model</span> Viewer</h2>
+            <span class="section-kicker">SKETCHFAB-STYLE 3D SHOWCASE</span>
+            <h2 class="section-title">Interactive <span class="italic-accent">3D Showcase</span></h2>
           </div>
           <p class="section-desc">
-            Inspect built-in 3D geometry or drag &amp; drop any <strong>.glb / .gltf</strong> file from your computer to orbit, zoom, and switch shaders in real time.
+            Rotate 360°, zoom in on topology, and inspect real-time 3D models &amp; lookdev lighting — clean Sketchfab-style presentation for every visitor.
           </p>
         </div>
 
-        <div class="viewport-shell">
+        <div class="viewport-shell sketchfab-shell">
           <div class="viewport-topbar">
             <div class="viewport-leds">
               <span class="led led-coral"></span>
               <span class="led led-gold"></span>
               <span class="led led-emerald"></span>
-              <span class="viewport-file" id="viewportModelTitle">valkyrie_cinema_drone.glb</span>
+              <span class="viewport-file" id="viewportModelTitle">Cinema Drone 3D</span>
             </div>
             <div class="viewport-telemetry">
               <span id="telemetryVerts">VERTS: 192</span>
@@ -202,69 +214,58 @@
             </div>
           </div>
 
-          <div class="viewport-stage theme-midnight" id="viewportDropZone">
-            <canvas id="studioCanvas" aria-label="Interactive 3D Mesh Viewport"></canvas>
+          <div class="viewport-stage" id="viewportDropZone">
+            <canvas id="studioCanvas" aria-label="Interactive 3D Model Showcase"></canvas>
             <model-viewer
               id="glbModelViewer"
               class="glb-model-viewer"
               camera-controls
+              touch-action="pan-y"
+              power-preference="high-performance"
               auto-rotate
-              shadow-intensity="1.1"
-              exposure="1.1"
+              auto-rotate-delay="0"
+              rotation-per-second="18deg"
+              environment-image="assets/models/studio-softbox.hdr"
+              tone-mapping="aces"
+              shadow-intensity="1"
+              shadow-softness="0.72"
+              exposure="1"
+              camera-orbit="38deg 74deg auto"
+              interaction-prompt="none"
               hidden
             ></model-viewer>
+
+            <!-- Sketchfab-style Creator & Model Card Overlay -->
+            <div class="sketchfab-creator-badge">
+              <img src="assets/brand-logo.png?v=4" alt="Artist Badge" class="sketchfab-avatar" />
+              <div class="sketchfab-creator-meta">
+                <strong id="sketchfabModelTitle">Cinema Drone 3D</strong>
+                <span>by <em data-bind="artistName">Karthick_MS</em> • <em data-bind="brandName">Drone Studio</em></span>
+              </div>
+            </div>
+
+            <div class="viewport-hint" id="viewportHint">Drag to rotate 360° • Scroll to zoom • Alt + Left-Drag to rotate lighting</div>
             <div class="viewport-hud-top">
               <button id="resetCameraBtn" class="hud-chip-btn" type="button" title="Reset 3D Camera">↺ Reset View</button>
               <button id="fullscreenViewportBtn" class="hud-chip-btn" type="button" title="Toggle Fullscreen">⛶ Fullscreen</button>
             </div>
-            <div class="viewport-hint" id="viewportHint">Drag to orbit • Scroll to zoom • Drop any .GLB / .GLTF file here</div>
           </div>
 
           <div class="viewport-controls">
             <div class="control-group">
-              <span class="control-label">Sample Models &amp; Upload</span>
-              <div class="pill-group" role="group" aria-label="Select 3D Mesh">
+              <div class="showcase-label-row">
+                <span class="control-label">Showcased 3D Models</span>
+                <button id="openGlbModalBtn" class="add-work-btn btn-sm admin-only" type="button">✎ Change / Upload .GLB</button>
+              </div>
+              <div class="pill-group" id="showcaseModelPills" role="group" aria-label="Select Showcased 3D Model">
                 <button class="ctrl-pill active" data-mesh="drone" type="button">Cinema Drone</button>
                 <button class="ctrl-pill" data-mesh="gem" type="button">Jewel Polyhedron</button>
                 <button class="ctrl-pill" data-mesh="torus" type="button">Classic Torus</button>
                 <button class="ctrl-pill" data-mesh="monolith" type="button">Arch Obelisk</button>
-                <button class="ctrl-pill" id="loadSampleGlbBtn" type="button">Sample Drone .GLB</button>
-                <label class="ctrl-pill glb-upload-pill" title="Upload a .glb or .gltf file from your device">
-                  <input type="file" id="glbUploadInput" accept=".glb,.gltf" hidden />
-                  <span>+ Upload .GLB</span>
-                </label>
-              </div>
-            </div>
-
-            <div class="control-group">
-              <span class="control-label">Shader &amp; Overlay</span>
-              <div class="pill-group" role="group" aria-label="Select Shader Style">
-                <button class="ctrl-pill active" data-shader="jewel" type="button">Vibrant Jewel</button>
-                <button class="ctrl-pill" data-shader="clay" type="button">Classic Clay</button>
-                <button class="ctrl-pill" data-shader="wireframe" type="button">Wireframe</button>
-                <button class="ctrl-pill" id="wireOverlayBtn" type="button">+ Wire Overlay</button>
-              </div>
-            </div>
-
-            <div class="control-group">
-              <span class="control-label">Studio Stage</span>
-              <div class="pill-group" role="group" aria-label="Select Studio Backdrop">
-                <button class="ctrl-pill active" data-stage="midnight" type="button">Midnight</button>
-                <button class="ctrl-pill" data-stage="ivory" type="button">Gallery Light</button>
-                <button class="ctrl-pill" data-stage="blueprint" type="button">Blueprint</button>
               </div>
             </div>
 
             <div class="control-group control-sliders">
-              <label class="slider-wrap">
-                <span>Zoom</span>
-                <input id="zoomSlider" type="range" min="0.65" max="1.75" step="0.05" value="1.05" />
-              </label>
-              <label class="slider-wrap">
-                <span>Light</span>
-                <input id="exposureSlider" type="range" min="0.6" max="1.7" step="0.05" value="1.1" />
-              </label>
-              <button id="gridToggleBtn" class="ctrl-pill active" type="button">3D Grid: ON</button>
               <button id="autoRotateBtn" class="ctrl-pill active" type="button">Auto-Turntable: ON</button>
             </div>
           </div>
@@ -375,37 +376,10 @@
             <span class="section-kicker">DISCIPLINES &amp; PIPELINE</span>
             <h2 class="section-title">Classic Artistry, <span class="italic-accent">Modern Tooling</span></h2>
           </div>
+          <button id="openAddCraftBtn" class="add-work-btn admin-only" type="button">+ Add Discipline</button>
         </div>
 
-        <div class="craft-grid">
-          <div class="craft-card accent-cobalt tilt-card">
-            <span class="craft-num">01</span>
-            <h3>3D Modeling &amp; Sculpting</h3>
-            <p>Detailed hard-surface props, drones, environments, and organic sculpts built with clean topology.</p>
-            <span class="craft-tags">Blender • ZBrush • Animation</span>
-          </div>
-
-          <div class="craft-card accent-terracotta tilt-card">
-            <span class="craft-num">02</span>
-            <h3>Texturing &amp; Lookdev</h3>
-            <p>PBR surface authoring, layered materials, and crisp texture workflows for photorealistic assets.</p>
-            <span class="craft-tags">Substance Painter • Photoshop</span>
-          </div>
-
-          <div class="craft-card accent-emerald tilt-card">
-            <span class="craft-num">03</span>
-            <h3>Real-World &amp; UE5 Renders</h3>
-            <p>Immersive scenes, real-time Unreal Engine 5 environments, and interactive GLB showcase builds.</p>
-            <span class="craft-tags">Unreal Engine 5 • Realworld Rendering</span>
-          </div>
-
-          <div class="craft-card accent-gold tilt-card">
-            <span class="craft-num">04</span>
-            <h3>Cinematic Lighting &amp; VFX</h3>
-            <p>Atmospheric studio lighting, VFX integration, and polished post-production visual finishing.</p>
-            <span class="craft-tags">Cinematic Lighting • VFX • Post Production</span>
-          </div>
-        </div>
+        <div class="craft-grid" id="craftGrid"></div>
       </div>
     </section>
 
@@ -581,10 +555,26 @@
         <span class="section-kicker">TIMELINE ITEM</span>
         <h3 id="expModalTitle" class="modal-title">Add Experience or Education</h3>
         <form id="expForm" class="contact-form">
-          <label>
-            <span>Period &amp; Location</span>
-            <input type="text" id="expPeriodInput" placeholder="e.g. Present • Thanjavur, Tamilnadu" required />
-          </label>
+          <div class="form-row">
+            <label>
+              <span>From Year / Start</span>
+              <input type="text" id="expStartYearInput" placeholder="e.g. 2020 or Jan 2024" />
+            </label>
+            <label>
+              <span>To Year / End</span>
+              <input type="text" id="expEndYearInput" placeholder="e.g. 2023 or Present" />
+            </label>
+          </div>
+          <div class="form-row">
+            <label>
+              <span>Duration (Years &amp; Months)</span>
+              <input type="text" id="expDurationInput" placeholder="e.g. 2 Years 3 Months" />
+            </label>
+            <label>
+              <span>Location / Address</span>
+              <input type="text" id="expLocationInput" placeholder="e.g. Trichy, Tamilnadu" />
+            </label>
+          </div>
           <label>
             <span>Role / Title</span>
             <input type="text" id="expTitleInput" placeholder="e.g. 3D Artist — Studio Name" required />
@@ -594,6 +584,75 @@
             <textarea id="expDescInput" rows="2" placeholder="Key 3D modeling, rendering, or environment work..." required></textarea>
           </label>
           <button type="submit" class="btn btn-primary btn-full">Save Timeline Entry</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADD / EDIT DISCIPLINE & PIPELINE MODAL -->
+  <div id="craftModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="craftModalTitle">
+    <div class="modal-panel modal-panel-sm">
+      <button id="craftModalClose" class="modal-close" type="button" aria-label="Close Discipline Editor">✕</button>
+      <div class="modal-content">
+        <span class="section-kicker">DISCIPLINES &amp; PIPELINE</span>
+        <h3 id="craftModalTitle" class="modal-title">Edit Discipline &amp; Pipeline</h3>
+        <form id="craftForm" class="contact-form">
+          <label>
+            <span>Discipline Title</span>
+            <input type="text" id="craftTitleInput" placeholder="e.g. 3D Modeling &amp; Sculpting" required />
+          </label>
+          <label>
+            <span>Card Accent Style</span>
+            <select id="craftAccentInput">
+              <option value="accent-cobalt">Primary Crimson / Cobalt</option>
+              <option value="accent-terracotta">Terracotta Coral</option>
+              <option value="accent-emerald">Warm Bronze / Emerald</option>
+              <option value="accent-gold">Antique Gold</option>
+            </select>
+          </label>
+          <label>
+            <span>Description</span>
+            <textarea id="craftDescInput" rows="2" placeholder="Describe your 3D workflow and deliverables..." required></textarea>
+          </label>
+          <label>
+            <span>Software / Pipeline Tags</span>
+            <input type="text" id="craftTagsInput" placeholder="e.g. Blender • ZBrush • Substance Painter" required />
+          </label>
+          <button type="submit" class="btn btn-primary btn-full">Save Discipline Card</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADMIN-ONLY SHOWCASED .GLB / .GLTF MODAL -->
+  <div id="glbModal" class="modal-backdrop admin-only" hidden role="dialog" aria-modal="true" aria-labelledby="glbModalTitle">
+    <div class="modal-panel modal-panel-sm">
+      <button id="glbModalClose" class="modal-close" type="button" aria-label="Close 3D Showcase Editor">✕</button>
+      <div class="modal-content">
+        <span class="section-kicker">ADMIN 3D SHOWCASE MANAGER</span>
+        <h3 id="glbModalTitle" class="modal-title">Add / Change Showcased 3D Model</h3>
+        <p class="modal-desc">
+          Upload a <strong>.GLB</strong>, embedded <strong>.GLTF</strong>, <strong>.FBX</strong>, or a <strong>.ZIP</strong> (containing your <code>.fbx</code> + <code>textures/</code> folder). ZIP/FBX packs are converted automatically into a self-contained PBR <code>.glb</code> for Sketchfab-style showcase!
+        </p>
+        <form id="glbAdminForm" class="contact-form">
+          <label>
+            <span>Model Display Title</span>
+            <input type="text" id="glbModelTitleInput" placeholder="e.g. Police Bear 3D or Drone Concept" required />
+          </label>
+          <label>
+            <span>Select .ZIP (FBX + textures), .FBX, .GLB, or .GLTF</span>
+            <input type="file" id="glbAdminFileInput" accept=".glb,.gltf,.fbx,.zip" />
+          </label>
+          <label>
+            <span>Or Hosted Path / .GLB URL (optional)</span>
+            <input type="text" id="glbAdminUrlInput" placeholder="https://.../model.glb or assets/models/model.glb" />
+          </label>
+          <label class="checkbox-inline-row">
+            <input type="checkbox" id="glbSetDefaultInput" checked />
+            <span>Show this model first by default on the 3D Showcase</span>
+          </label>
+          <button type="submit" id="glbSaveSubmitBtn" class="btn btn-primary btn-full">Save to 3D Showcase</button>
+          <p id="glbFormFeedback" class="form-feedback" aria-live="polite"></p>
         </form>
       </div>
     </div>
@@ -635,6 +694,40 @@
           <span>Role / Tagline</span>
           <input type="text" id="custRoleTag" />
         </label>
+        <label>
+          <span>Availability Badge</span>
+          <input type="text" id="custBadge" placeholder="e.g. Classic Elegance • Open for 3D Commissions" />
+        </label>
+        <div class="form-row">
+          <label>
+            <span>Experience Years Stat</span>
+            <input type="text" id="custMetric1Value" placeholder="e.g. 3+ Yrs" />
+          </label>
+          <label>
+            <span>Years Subtitle</span>
+            <input type="text" id="custMetric1Label" placeholder="e.g. 3D Generalist Experience" />
+          </label>
+        </div>
+        <div class="form-row">
+          <label>
+            <span>Highlight 2 Stat</span>
+            <input type="text" id="custMetric2Value" placeholder="e.g. GLB / UE5" />
+          </label>
+          <label>
+            <span>Highlight 2 Label</span>
+            <input type="text" id="custMetric2Label" placeholder="e.g. Real-World &amp; Real-Time" />
+          </label>
+        </div>
+        <div class="form-row">
+          <label>
+            <span>Highlight 3 Stat</span>
+            <input type="text" id="custMetric3Value" placeholder="e.g. VFX • Lookdev" />
+          </label>
+          <label>
+            <span>Highlight 3 Label</span>
+            <input type="text" id="custMetric3Label" placeholder="e.g. Modeling to Post-Production" />
+          </label>
+        </div>
         <label>
           <span>Hero Bio</span>
           <textarea id="custHeroBio" rows="3"></textarea>
@@ -686,7 +779,7 @@
     </div>
   </div>
 
-  <script src="portfolio-data.js?v=5"></script>
-  <script src="app.js?v=8"></script>
+  <script src="portfolio-data.js?v=8"></script>
+  <script src="app.js?v=35"></script>
 </body>
 </html>
