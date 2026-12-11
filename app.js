@@ -77,7 +77,8 @@
 
   document.getElementById('exitAdminBtn').addEventListener('click', () => setAdminMode(false));
   document.getElementById('adminCustomizeBtn').addEventListener('click', () => openCustomizer());
-  document.getElementById('exportDataBtn').addEventListener('click', () => {
+
+  function buildPortfolioDataFileContent() {
     const payload = {
       profile: state.profile,
       resume: state.resume,
@@ -85,7 +86,11 @@
       links: state.links,
       projects: state.projects
     };
-    const fileContent = `window.PORTFOLIO_DATA = ${JSON.stringify(payload, null, 2)};\n`;
+    return `window.PORTFOLIO_DATA = ${JSON.stringify(payload, null, 2)};\n`;
+  }
+
+  document.getElementById('exportDataBtn').addEventListener('click', () => {
+    const fileContent = buildPortfolioDataFileContent();
     const blob = new Blob([fileContent], { type: 'application/javascript;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -93,6 +98,75 @@
     a.download = 'portfolio-data.js';
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+
+  // Direct GitHub Pages Publish from Admin Mode using User's Local Token
+  const GH_TOKEN_KEY = 'karthick_gh_publish_token';
+  const publishModal = document.getElementById('publishModal');
+  const githubTokenInput = document.getElementById('githubTokenInput');
+  const publishStatusText = document.getElementById('publishStatusText');
+
+  document.getElementById('openPublishModalBtn').addEventListener('click', () => {
+    githubTokenInput.value = localStorage.getItem(GH_TOKEN_KEY) || '';
+    publishStatusText.textContent = '';
+    publishModal.hidden = false;
+  });
+  document.getElementById('publishModalClose').addEventListener('click', () => { publishModal.hidden = true; });
+  publishModal.addEventListener('click', (e) => { if (e.target === publishModal) publishModal.hidden = true; });
+
+  document.getElementById('publishGithubForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const token = githubTokenInput.value.trim();
+    if (!token) return;
+    localStorage.setItem(GH_TOKEN_KEY, token);
+
+    const submitBtn = document.getElementById('publishSubmitBtn');
+    submitBtn.disabled = true;
+    publishStatusText.textContent = 'Publishing portfolio-data.js to GitHub...';
+
+    const apiUrl = 'https://api.github.com/repos/karthick13052003-cyber/Karthick-3D-Artist-Portfolio/contents/portfolio-data.js';
+    const headers = {
+      Authorization: `Bearer ${token}`,
+      Accept: 'application/vnd.github+json',
+      'Content-Type': 'application/json'
+    };
+
+    try {
+      let sha = undefined;
+      const getRes = await fetch(apiUrl, { headers });
+      if (getRes.ok) {
+        const meta = await getRes.json();
+        sha = meta.sha;
+      }
+
+      const contentText = buildPortfolioDataFileContent();
+      const utf8Bytes = new TextEncoder().encode(contentText);
+      let bin = '';
+      utf8Bytes.forEach((b) => { bin += String.fromCharCode(b); });
+      const b64 = btoa(bin);
+
+      const putRes = await fetch(apiUrl, {
+        method: 'PUT',
+        headers,
+        body: JSON.stringify({
+          message: 'Update portfolio data from Artist Admin Studio',
+          content: b64,
+          branch: 'main',
+          ...(sha ? { sha } : {})
+        })
+      });
+
+      if (!putRes.ok) {
+        const err = await putRes.json().catch(() => ({}));
+        throw new Error(err.message || `GitHub API error (${putRes.status})`);
+      }
+
+      publishStatusText.textContent = 'Published to GitHub! Your live Customer site will update in ~1 minute.';
+    } catch (err) {
+      publishStatusText.textContent = `Publish failed: ${err.message}. Check token permissions (Contents: Read & Write).`;
+    } finally {
+      submitBtn.disabled = false;
+    }
   });
 
   function saveState() {
