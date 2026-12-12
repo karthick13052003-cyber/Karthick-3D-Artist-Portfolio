@@ -69,6 +69,7 @@
   const DEFAULT_SHOWCASE_MODELS = Array.isArray(DATA.showcaseModels) ? DATA.showcaseModels : [];
   const DEFAULT_HIDDEN_BUILTINS = Array.isArray(DATA.hiddenBuiltinModels) ? DATA.hiddenBuiltinModels : [];
   const DEFAULT_ACTIVE_SHOWCASE = DATA.activeShowcaseId || (DEFAULT_SHOWCASE_MODELS[0]?.id || 'drone');
+  const DEFAULT_ACTIVE_HDRI = DATA.activeHdri || 'studio';
 
   let state = loadState();
   let currentFilter = 'all';
@@ -152,6 +153,7 @@
           showcaseModels: [...DEFAULT_SHOWCASE_MODELS],
           hiddenBuiltinModels: [...DEFAULT_HIDDEN_BUILTINS],
           activeShowcaseId: DEFAULT_ACTIVE_SHOWCASE,
+          activeHdri: DEFAULT_ACTIVE_HDRI,
           resume: { ...DEFAULT_RESUME }
         };
       }
@@ -168,6 +170,7 @@
         showcaseModels: savedModels,
         hiddenBuiltinModels: Array.isArray(parsed.hiddenBuiltinModels) ? parsed.hiddenBuiltinModels : [...DEFAULT_HIDDEN_BUILTINS],
         activeShowcaseId: parsed.activeShowcaseId || DEFAULT_ACTIVE_SHOWCASE,
+        activeHdri: parsed.activeHdri || DEFAULT_ACTIVE_HDRI,
         resume: parsed.resume || { ...DEFAULT_RESUME }
       };
     } catch {
@@ -180,6 +183,7 @@
         showcaseModels: [...DEFAULT_SHOWCASE_MODELS],
         hiddenBuiltinModels: [...DEFAULT_HIDDEN_BUILTINS],
         activeShowcaseId: DEFAULT_ACTIVE_SHOWCASE,
+        activeHdri: DEFAULT_ACTIVE_HDRI,
         resume: { ...DEFAULT_RESUME }
       };
     }
@@ -195,6 +199,15 @@
 
   document.getElementById('exitAdminBtn').addEventListener('click', () => setAdminMode(false));
   document.getElementById('adminCustomizeBtn').addEventListener('click', () => openCustomizer());
+  const toggleAdminBarBtn = document.getElementById('toggleAdminBarBtn');
+  const adminFloatingBar = document.getElementById('adminFloatingBar');
+  toggleAdminBarBtn?.addEventListener('click', () => {
+    const collapsed = !adminFloatingBar?.classList.contains('is-collapsed');
+    adminFloatingBar?.classList.toggle('is-collapsed', collapsed);
+    document.body.classList.toggle('admin-bar-collapsed', collapsed);
+    toggleAdminBarBtn.textContent = collapsed ? '▴' : '▾';
+    toggleAdminBarBtn.setAttribute('aria-expanded', String(!collapsed));
+  });
 
   function buildPortfolioDataFileContent() {
     const cleanModels = (state.showcaseModels || []).map((m) => ({
@@ -208,6 +221,7 @@
       profile: state.profile,
       resume: state.resume,
       activeShowcaseId: state.activeShowcaseId || 'drone',
+      activeHdri: state.activeHdri || 'studio',
       hiddenBuiltinModels: state.hiddenBuiltinModels || [],
       showcaseModels: cleanModels,
       timeline: state.timeline,
@@ -234,14 +248,63 @@
   const publishModal = document.getElementById('publishModal');
   const githubTokenInput = document.getElementById('githubTokenInput');
   const publishStatusText = document.getElementById('publishStatusText');
+  const localPublishBox = document.getElementById('localPublishBox');
+  const publishLocalDirectBtn = document.getElementById('publishLocalDirectBtn');
+  const isLocalHostOrigin = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
 
   document.getElementById('openPublishModalBtn').addEventListener('click', () => {
     githubTokenInput.value = localStorage.getItem(GH_TOKEN_KEY) || '';
     publishStatusText.textContent = '';
+    if (localPublishBox) localPublishBox.hidden = !isLocalHostOrigin;
     publishModal.hidden = false;
   });
   document.getElementById('publishModalClose').addEventListener('click', () => { publishModal.hidden = true; });
   publishModal.addEventListener('click', (e) => { if (e.target === publishModal) publishModal.hidden = true; });
+
+  publishLocalDirectBtn?.addEventListener('click', async () => {
+    publishLocalDirectBtn.disabled = true;
+    const submitBtn = document.getElementById('publishSubmitBtn');
+    if (submitBtn) submitBtn.disabled = true;
+    try {
+      const idbRecords = await idbGetAllGlb();
+      for (const rec of idbRecords) {
+        const targetModel = (state.showcaseModels || []).find((m) => m.id === rec.id);
+        if (!targetModel || !rec.blob) continue;
+        const safeFile = (rec.filename || targetModel.filename || `${rec.id}.glb`).toLowerCase().replace(/[^a-z0-9._-]+/g, '-');
+        publishStatusText.textContent = `Saving ${safeFile} to assets/models/...`;
+        const upRes = await fetch(`/api/save-model?filename=${encodeURIComponent(safeFile)}`, {
+          method: 'POST',
+          body: rec.blob
+        });
+        const upJson = await upRes.json().catch(() => ({}));
+        if (!upRes.ok || !upJson.ok) {
+          throw new Error(upJson.error || `Failed to save model ${safeFile}`);
+        }
+        targetModel.src = upJson.path;
+        targetModel.filename = safeFile;
+        pendingGlbFiles.delete(rec.id);
+      }
+      saveState();
+
+      publishStatusText.textContent = 'Saving portfolio-data.js & pushing to GitHub...';
+      const contentText = buildPortfolioDataFileContent();
+      const pushRes = await fetch('/api/save-and-push', {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: contentText
+      });
+      const pushJson = await pushRes.json().catch(() => ({}));
+      if (!pushRes.ok || !pushJson.ok) {
+        throw new Error(pushJson.error || `Local Git push failed (${pushRes.status})`);
+      }
+      publishStatusText.textContent = pushJson.message || 'Published live to GitHub! Customer site updates in ~1 minute.';
+    } catch (err) {
+      publishStatusText.textContent = `Publish failed: ${err.message}`;
+    } finally {
+      publishLocalDirectBtn.disabled = false;
+      if (submitBtn) submitBtn.disabled = false;
+    }
+  });
 
   document.getElementById('publishGithubForm').addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -1299,7 +1362,23 @@
     renderWorks();
     renderLinks();
     renderResumeStatus();
+    activateShowcaseModel(state.activeShowcaseId || DEFAULT_ACTIVE_SHOWCASE);
+    applyHdriPreset(state.activeHdri || DEFAULT_ACTIVE_HDRI, false);
     customizerDrawer.hidden = true;
+  });
+
+  // Global Escape handler for open modals & customizer drawer
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    if (workModal && !workModal.hidden) closeWorkModal();
+    const resModal = document.getElementById('resumeModal');
+    if (resModal && !resModal.hidden) resModal.hidden = true;
+    if (addProjectModal && !addProjectModal.hidden) addProjectModal.hidden = true;
+    if (expModal && !expModal.hidden) expModal.hidden = true;
+    if (craftModal && !craftModal.hidden) craftModal.hidden = true;
+    if (glbModal && !glbModal.hidden) glbModal.hidden = true;
+    if (publishModal && !publishModal.hidden) publishModal.hidden = true;
+    if (customizerDrawer && !customizerDrawer.hidden) customizerDrawer.hidden = true;
   });
 
   // ===== REAL-TIME 3D & BINARY .GLB VIEWER ENGINE (PRO STUDIO UPGRADE) =====
@@ -1316,8 +1395,39 @@
   let useModelViewer = false;
   let customGlbMesh = null;
   let envLightAngle = 0.0;
-  let exposure = 1.0;
-  const HDR_ENV_URL = 'assets/models/studio-softbox.hdr';
+  let exposure = 0.76;
+  const HDRI_PRESETS = [
+    { id: 'studio', label: 'Studio Softbox', url: 'assets/models/polyhaven-studio.hdr' },
+    { id: 'contrast', label: 'Dark Studio', url: 'assets/models/polyhaven-contrast.hdr' },
+    { id: 'warm', label: 'Warm Interior', url: 'assets/models/polyhaven-warm.hdr' },
+    { id: 'outdoor', label: 'Sky Daylight', url: 'assets/models/polyhaven-outdoor.hdr' }
+  ];
+  let HDR_ENV_URL = (HDRI_PRESETS.find((h) => h.id === state.activeHdri) || HDRI_PRESETS[0]).url;
+
+  function applyHdriPreset(hdriId, announceHint = false) {
+    const preset = HDRI_PRESETS.find((h) => h.id === hdriId) || HDRI_PRESETS[0];
+    state.activeHdri = preset.id;
+    HDR_ENV_URL = preset.url;
+    if (modelViewer) {
+      modelViewer.setAttribute('environment-image', preset.url);
+    }
+    document.querySelectorAll('#hdriPresetPills [data-hdri]').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.hdri === preset.id);
+    });
+    if (announceHint) {
+      const hintEl = document.getElementById('viewportHint');
+      if (hintEl) {
+        hintEl.textContent = `HDRI: ${preset.label} • Alt + Left-Drag to rotate lighting`;
+      }
+    }
+  }
+
+  document.querySelectorAll('#hdriPresetPills [data-hdri]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      applyHdriPreset(btn.dataset.hdri, true);
+      saveState();
+    });
+  });
 
   function findModelViewerScene() {
     if (!modelViewer) return null;
@@ -1862,8 +1972,8 @@
         modelViewer.setAttribute('environment-image', HDR_ENV_URL);
         modelViewer.setAttribute('tone-mapping', 'aces');
         const isCompactMobile = window.matchMedia('(max-width: 960px)').matches || navigator.maxTouchPoints > 0;
-        modelViewer.shadowIntensity = isCompactMobile ? 0.65 : 1;
-        modelViewer.shadowSoftness = isCompactMobile ? 0.25 : 0.72;
+        modelViewer.shadowIntensity = isCompactMobile ? 1.25 : 1.85;
+        modelViewer.shadowSoftness = isCompactMobile ? 0.35 : 0.55;
         if (isCompactMobile && 'minimumRenderScale' in modelViewer) {
           modelViewer.minimumRenderScale = 0.72;
         }
@@ -1885,7 +1995,11 @@
         currentModelViewerSrc = srcUrl;
         modelViewer.setAttribute('src', srcUrl);
         if (customItem.poster) modelViewer.poster = customItem.poster;
-        setViewerMode(false);
+        // Never flash the fallback Cinema Drone canvas while model-viewer script finishes registering
+        useModelViewer = true;
+        canvas.hidden = true;
+        modelViewer.hidden = false;
+        updateTelemetry();
         window.customElements?.whenDefined?.('model-viewer').then(() => {
           if (state.activeShowcaseId === customItem.id) {
             applyCustomViewer();
@@ -3299,16 +3413,18 @@
       .replace(/"/g, '&quot;');
   }
 
-  // Init + Hydrate any large local .glb / .gltf uploads stored in IndexedDB
+  // Init + Hydrate IndexedDB uploads BEFORE initial activation so selected model loads directly without flashing Cinema Drone
   renderProfile();
   renderTimeline();
   renderCraft();
   renderWorks();
   renderLinks();
   renderResumeStatus();
-  activateShowcaseModel(state.activeShowcaseId || DEFAULT_ACTIVE_SHOWCASE);
-  idbGetAllGlb().then((records) => {
-    if (!records.length) return;
+  renderShowcaseModelPills();
+  applyHdriPreset(state.activeHdri || DEFAULT_ACTIVE_HDRI, false);
+
+  const idbHydratePromise = idbGetAllGlb().then((records) => {
+    if (!records.length) return false;
     let updated = false;
     records.forEach((rec) => {
       const m = (state.showcaseModels || []).find((x) => x.id === rec.id);
@@ -3320,8 +3436,20 @@
         updated = true;
       }
     });
-    if (updated && state.activeShowcaseId) {
-      activateShowcaseModel(state.activeShowcaseId);
+    return updated;
+  });
+
+  Promise.race([
+    idbHydratePromise,
+    new Promise((resolve) => setTimeout(() => resolve('timeout'), 180))
+  ]).then((res) => {
+    activateShowcaseModel(state.activeShowcaseId || DEFAULT_ACTIVE_SHOWCASE);
+    if (res === 'timeout') {
+      idbHydratePromise.then((updated) => {
+        if (updated && state.activeShowcaseId) {
+          activateShowcaseModel(state.activeShowcaseId);
+        }
+      });
     }
   });
   requestAnimationFrame(render3DFrame);

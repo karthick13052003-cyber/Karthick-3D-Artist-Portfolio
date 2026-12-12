@@ -22,6 +22,28 @@ window.PORTFOLIO_DATA = {
     "type": "image/jpeg",
     "dataUrl": "assets/karthick-resume.jpg"
   },
+  "activeShowcaseId": "glb-1797080700938",
+  "activeHdri": "studio",
+  "hiddenBuiltinModels": [
+    "drone",
+    "gem",
+    "torus",
+    "monolith"
+  ],
+  "showcaseModels": [
+    {
+      "id": "glb-1797080700938",
+      "title": "Star wars",
+      "filename": "asset.glb",
+      "src": "assets/models/asset.glb"
+    },
+    {
+      "id": "glb-1797079643045",
+      "title": "Chair",
+      "filename": "maya00087384.glb",
+      "src": "assets/models/maya00087384.glb"
+    }
+  ],
   "timeline": [
     {
       "id": "exp-1",
@@ -31,9 +53,12 @@ window.PORTFOLIO_DATA = {
     },
     {
       "id": "exp-2",
-      "period": "2 Years • Delhi / West Bengal",
+      "period": "4 months • Delhi / West Bengal",
       "title": "Freelance 3D Artist — Multiple Companies",
-      "desc": "Delivered custom 3D modeling, texturing, animation, and post-production workflows."
+      "desc": "Delivered custom 3D modeling, texturing, animation, and post-production workflows.",
+      "years": "4 months",
+      "months": "",
+      "location": "Delhi / West Bengal"
     },
     {
       "id": "exp-3",
@@ -46,17 +71,6 @@ window.PORTFOLIO_DATA = {
       "period": "Apr 2023 • Jul 2014",
       "title": "Education & Certifications",
       "desc": "Diploma in Electrical and Electronics Engineering (Apr 2023) • Diploma in MS-Office, India (2014)."
-    }
-  ],
-  "activeShowcaseId": "glb-robot-izhevsk",
-  "hiddenBuiltinModels": [],
-  "showcaseModels": [
-    {
-      "id": "glb-robot-izhevsk",
-      "title": "Robot Izhevsk Mechanics",
-      "filename": "robot-izhevsk-mechanics.gltf",
-      "src": "assets/models/robot-izhevsk-mechanics.gltf",
-      "poster": "assets/models/robot-izhevsk-mechanics-thumb.jpg"
     }
   ],
   "craft": [

@@ -148,7 +148,15 @@ body:not(.admin-mode) .admin-only {
 }
 
 body.admin-mode {
-  padding-bottom: 76px;
+  padding-bottom: 120px;
+}
+
+body.admin-mode.admin-bar-collapsed {
+  padding-bottom: 64px;
+}
+
+section[id], main[id] {
+  scroll-margin-top: 86px;
 }
 
 .footer-admin-link {
@@ -184,6 +192,15 @@ body.admin-mode {
   backdrop-filter: blur(12px);
   border: 1px solid var(--gold);
   box-shadow: 0 18px 46px rgba(0, 0, 0, 0.45);
+}
+
+.admin-floating-bar.is-collapsed {
+  width: auto;
+  max-width: 94vw;
+}
+
+.admin-floating-bar.is-collapsed .admin-bar-actions {
+  display: none;
 }
 
 .admin-bar-status {
@@ -882,6 +899,7 @@ html:not([data-theme="classic"]) .metric-card strong {
   contain: layout paint style;
   transform: translateZ(0);
   background:
+    radial-gradient(ellipse 46% 18% at 50% 68%, rgba(255, 246, 234, 0.11) 0%, transparent 72%),
     radial-gradient(circle at 50% 42%, rgba(255, 245, 232, 0.14) 0%, transparent 45%),
     radial-gradient(circle at 20% 20%, rgba(217, 160, 91, 0.12) 0%, transparent 48%),
     radial-gradient(circle at 82% 78%, rgba(185, 28, 28, 0.14) 0%, transparent 50%),
@@ -2055,6 +2073,18 @@ html:not([data-theme="classic"]) .link-tag-pill {
 }
 
 @media (max-width: 960px) {
+  section[id], main[id] {
+    scroll-margin-top: 132px;
+  }
+
+  body.admin-mode {
+    padding-bottom: 225px;
+  }
+
+  body.admin-mode.admin-bar-collapsed {
+    padding-bottom: 64px;
+  }
+
   .orb {
     filter: none;
     opacity: 0.14;

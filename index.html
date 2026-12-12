@@ -21,7 +21,7 @@
   <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
   <!-- Optional rich PBR GLB viewer when online; falls back automatically to built-in offline engine -->
   <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"></script>
-  <link rel="stylesheet" href="styles.css?v=36" />
+  <link rel="stylesheet" href="styles.css?v=42" />
 </head>
 <body>
   <div class="ambient-backdrop" aria-hidden="true">
@@ -215,7 +215,7 @@
           </div>
 
           <div class="viewport-stage" id="viewportDropZone">
-            <canvas id="studioCanvas" aria-label="Interactive 3D Model Showcase"></canvas>
+            <canvas id="studioCanvas" aria-label="Interactive 3D Model Showcase" hidden></canvas>
             <model-viewer
               id="glbModelViewer"
               class="glb-model-viewer"
@@ -225,11 +225,11 @@
               auto-rotate
               auto-rotate-delay="0"
               rotation-per-second="18deg"
-              environment-image="assets/models/studio-softbox.hdr"
+              environment-image="assets/models/polyhaven-studio.hdr"
               tone-mapping="aces"
-              shadow-intensity="1"
-              shadow-softness="0.72"
-              exposure="1"
+              shadow-intensity="1.85"
+              shadow-softness="0.55"
+              exposure="0.76"
               camera-orbit="38deg 74deg auto"
               interaction-prompt="none"
               hidden
@@ -258,10 +258,20 @@
                 <button id="openGlbModalBtn" class="add-work-btn btn-sm admin-only" type="button">✎ Change / Upload .GLB</button>
               </div>
               <div class="pill-group" id="showcaseModelPills" role="group" aria-label="Select Showcased 3D Model">
-                <button class="ctrl-pill active" data-mesh="drone" type="button">Cinema Drone</button>
+                <button class="ctrl-pill" data-mesh="drone" type="button">Cinema Drone</button>
                 <button class="ctrl-pill" data-mesh="gem" type="button">Jewel Polyhedron</button>
                 <button class="ctrl-pill" data-mesh="torus" type="button">Classic Torus</button>
                 <button class="ctrl-pill" data-mesh="monolith" type="button">Arch Obelisk</button>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <span class="control-label">HDRI</span>
+              <div class="pill-group" id="hdriPresetPills" role="group" aria-label="Select Poly Haven HDRI Lighting">
+                <button class="ctrl-pill active" data-hdri="studio" type="button">Studio Softbox</button>
+                <button class="ctrl-pill" data-hdri="contrast" type="button">Dark Studio</button>
+                <button class="ctrl-pill" data-hdri="warm" type="button">Warm Interior</button>
+                <button class="ctrl-pill" data-hdri="outdoor" type="button">Sky Daylight</button>
               </div>
             </div>
 
@@ -450,6 +460,7 @@
     <div class="admin-bar-status">
       <span class="pill-dot"></span>
       <span>Artist Edit Mode Active</span>
+      <button id="toggleAdminBarBtn" class="mini-action-btn" type="button" title="Collapse or expand admin bar" aria-expanded="true">▾</button>
     </div>
     <div class="admin-bar-actions">
       <button id="adminCustomizeBtn" class="btn btn-outline btn-sm" type="button">Edit Profile &amp; Contact</button>
@@ -764,15 +775,21 @@
       <div class="modal-content">
         <span class="section-kicker">DIRECT GITHUB PAGES SYNC</span>
         <h3 id="publishModalTitle" class="modal-title">Publish Changes Live to GitHub</h3>
+        <div id="localPublishBox" hidden style="margin-bottom:14px;padding:12px 14px;border-radius:12px;border:1px solid var(--gold);background:var(--bg-muted);">
+          <p class="modal-desc" style="margin:0 0 10px;">
+            Running on <strong>localhost</strong> — click below to save your 3D models &amp; edits directly to your repo and push to GitHub with <strong>no token needed</strong>:
+          </p>
+          <button type="button" id="publishLocalDirectBtn" class="btn btn-primary btn-full">🚀 Save &amp; Push Live Now (No Token Needed)</button>
+        </div>
         <p class="modal-desc">
-          Paste a fine-grained GitHub Token with <strong>Contents: Read &amp; Write</strong> permission on <code>Karthick-3D-Artist-Portfolio</code>. It stays saved only in your browser (<code>localStorage</code>) and pushes your edits directly so customers see them live!
+          Or paste a GitHub Personal Access Token with <strong>Contents: Read &amp; Write</strong> permission on <code>Karthick-3D-Artist-Portfolio</code>:
         </p>
         <form id="publishGithubForm" class="contact-form">
           <label>
-            <span>GitHub Personal Access Token (saved locally in your browser)</span>
-            <input type="password" id="githubTokenInput" placeholder="github_pat_..." required />
+            <span>GitHub Personal Access Token (optional when on localhost)</span>
+            <input type="password" id="githubTokenInput" placeholder="github_pat_... or ghp_..." required />
           </label>
-          <button type="submit" id="publishSubmitBtn" class="btn btn-primary btn-full">Push Live to Customer Site</button>
+          <button type="submit" id="publishSubmitBtn" class="btn btn-outline btn-full">Push Using GitHub Token</button>
           <p id="publishStatusText" class="form-feedback" aria-live="polite"></p>
         </form>
       </div>
@@ -780,6 +797,6 @@
   </div>
 
   <script src="portfolio-data.js?v=8"></script>
-  <script src="app.js?v=35"></script>
+  <script src="app.js?v=43"></script>
 </body>
 </html>
