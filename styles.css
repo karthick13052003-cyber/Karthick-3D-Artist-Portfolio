@@ -898,6 +898,10 @@ html:not([data-theme="classic"]) .metric-card strong {
   height: 520px;
   contain: layout paint style;
   transform: translateZ(0);
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
   background:
     radial-gradient(ellipse 46% 18% at 50% 68%, rgba(255, 246, 234, 0.11) 0%, transparent 72%),
     radial-gradient(circle at 50% 42%, rgba(255, 245, 232, 0.14) 0%, transparent 45%),
@@ -980,7 +984,7 @@ model-viewer.glb-model-viewer {
 model-viewer.glb-model-viewer {
   background: transparent;
   --poster-color: transparent;
-  touch-action: pan-y;
+  touch-action: none;
 }
 
 /* Sketchfab-Style Floating Creator Badge & Showcase Controls */
@@ -989,6 +993,7 @@ model-viewer.glb-model-viewer {
   top: 14px;
   left: 14px;
   z-index: 4;
+  pointer-events: none;
   display: inline-flex;
   align-items: center;
   gap: 10px;

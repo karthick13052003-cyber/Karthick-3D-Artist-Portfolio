@@ -1940,6 +1940,17 @@
     return URL.createObjectURL(typedBlob);
   }
 
+  function syncViewerPerformance() {
+    if (!modelViewer) return;
+    const isCompactMobile = window.matchMedia('(max-width: 960px)').matches || navigator.maxTouchPoints > 0;
+    const inFs = Boolean(document.fullscreenElement);
+    modelViewer.shadowIntensity = isCompactMobile ? (inFs ? 0.95 : 1.25) : 1.85;
+    modelViewer.shadowSoftness = isCompactMobile ? (inFs ? 0.2 : 0.35) : 0.55;
+    if ('minimumRenderScale' in modelViewer) {
+      modelViewer.minimumRenderScale = isCompactMobile ? (inFs ? 0.58 : 0.72) : 0.9;
+    }
+  }
+
   function activateShowcaseModel(id) {
     const customItem = (state.showcaseModels || []).find((m) => m.id === id);
     const hintEl = document.getElementById('viewportHint');
@@ -1980,12 +1991,10 @@
         else modelViewer.removeAttribute('poster');
         modelViewer.setAttribute('environment-image', HDR_ENV_URL);
         modelViewer.setAttribute('tone-mapping', 'aces');
-        const isCompactMobile = window.matchMedia('(max-width: 960px)').matches || navigator.maxTouchPoints > 0;
-        modelViewer.shadowIntensity = isCompactMobile ? 1.25 : 1.85;
-        modelViewer.shadowSoftness = isCompactMobile ? 0.35 : 0.55;
-        if (isCompactMobile && 'minimumRenderScale' in modelViewer) {
-          modelViewer.minimumRenderScale = 0.72;
-        }
+        modelViewer.setAttribute('touch-action', 'none');
+        modelViewer.setAttribute('min-camera-orbit', 'auto 0deg auto');
+        modelViewer.setAttribute('max-camera-orbit', 'auto 180deg auto');
+        syncViewerPerformance();
         modelViewer.autoRotate = autoRotate;
         modelViewer.exposure = exposure;
         modelViewer.cameraTarget = 'auto auto auto';
@@ -3127,7 +3136,10 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
   window.addEventListener('resize', resizeCanvas);
-  document.addEventListener('fullscreenchange', () => setTimeout(resizeCanvas, 60));
+  document.addEventListener('fullscreenchange', () => {
+    setTimeout(resizeCanvas, 60);
+    if (useModelViewer) syncViewerPerformance();
+  });
   resizeCanvas();
 
   function project3DPoint(vx, vy, vz, cosY, sinY, cosX, sinX, cx, cy, scale) {
