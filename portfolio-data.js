@@ -1,6 +1,6 @@
 window.PORTFOLIO_DATA = {
   "profile": {
-    "brandName": "Drone Studio",
+    "brandName": "Dungeon 3D Studio",
     "artistName": "Karthick_MS",
     "roleTag": "3D Generalist & 3D Artist",
     "availabilityBadge": "Classic Elegance • Open for 3D Commissions",
@@ -9,7 +9,7 @@ window.PORTFOLIO_DATA = {
     "metric1Label": "3D Generalist Experience",
     "metric2Value": "GLB / UE5",
     "metric2Label": "Real-World & Real-Time",
-    "metric3Value": "VFX • Lookdev",
+    "metric3Value": "VFX • CGI",
     "metric3Label": "Modeling to Post-Production",
     "contactEmail": "karthick9159093247@gmail.com",
     "contactPhone": "+91 9159093247",
@@ -47,24 +47,35 @@ window.PORTFOLIO_DATA = {
   "timeline": [
     {
       "id": "exp-1",
-      "period": "Present • Thanjavur, Tamilnadu",
+      "period": "Nov 2025 – Present • Thanjavur, Tamilnadu",
       "title": "3D Artist — Uriel Enterprises",
-      "desc": "Creating high-quality 3D assets, real-world renders, and cinematic lighting visuals."
+      "desc": "Creating high-quality 3D assets, real-world renders, and cinematic lighting visuals.",
+      "startYear": "Nov 2025",
+      "endYear": "Present",
+      "duration": "",
+      "location": "Thanjavur, Tamilnadu"
     },
     {
       "id": "exp-2",
-      "period": "4 months • Delhi / West Bengal",
+      "period": "Jul 2025 – Oct 2025 • 4 Months • Delhi / West Bengal",
       "title": "Freelance 3D Artist — Multiple Companies",
       "desc": "Delivered custom 3D modeling, texturing, animation, and post-production workflows.",
       "years": "4 months",
       "months": "",
-      "location": "Delhi / West Bengal"
+      "location": "Delhi / West Bengal",
+      "startYear": "Jul 2025",
+      "endYear": "Oct 2025",
+      "duration": "4 Months"
     },
     {
       "id": "exp-3",
-      "period": "2 Years 3 Months • Trichy, Tamilnadu",
+      "period": "May 2023 – Jul 2025 • 2 Years 3 Months • Trichy, Tamilnadu",
       "title": "3D Artist — Clover Design Group (ID: CDG0154)",
-      "desc": "Built immersive 3D environments, realistic renders, and VFX-ready assets."
+      "desc": "Built immersive 3D environments, realistic renders, and VFX-ready assets.",
+      "startYear": "May 2023",
+      "endYear": "Jul 2025",
+      "duration": "2 Years 3 Months",
+      "location": "Trichy, Tamilnadu"
     },
     {
       "id": "exp-4",
