@@ -71,6 +71,9 @@
   const DEFAULT_ACTIVE_SHOWCASE = DATA.activeShowcaseId || (DEFAULT_SHOWCASE_MODELS[0]?.id || 'drone');
   const DEFAULT_ACTIVE_HDRI = DATA.activeHdri || 'studio';
 
+  const params = new URLSearchParams(window.location.search);
+  const isAdminModeUrl = params.get('admin') === '1' || params.get('edit') === '1';
+
   let state = loadState();
   let currentFilter = 'all';
   let activeModalWorkId = null;
@@ -142,7 +145,7 @@
 
   function loadState() {
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
+      const raw = isAdminModeUrl ? localStorage.getItem(STORAGE_KEY) : null;
       if (!raw) {
         return {
           profile: { ...DEFAULT_PROFILE },
@@ -194,8 +197,7 @@
     document.body.classList.toggle('admin-mode', enabled);
   }
 
-  const params = new URLSearchParams(window.location.search);
-  setAdminMode(params.get('admin') === '1' || params.get('edit') === '1');
+  setAdminMode(isAdminModeUrl);
 
   document.getElementById('exitAdminBtn').addEventListener('click', () => setAdminMode(false));
   document.getElementById('adminCustomizeBtn').addEventListener('click', () => openCustomizer());
@@ -385,6 +387,7 @@
   });
 
   function saveState() {
+    if (!isAdminModeUrl && !document.body.classList.contains('admin-mode')) return;
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     } catch {
@@ -1898,7 +1901,10 @@
       if (badgeTitleEl) badgeTitleEl.textContent = label;
       if (vertsEl) vertsEl.textContent = customGlbMesh ? `VERTS: ${customGlbMesh.verts.length.toLocaleString()}` : 'FORMAT: GLTF / GLB';
       if (facesEl) facesEl.textContent = customGlbMesh ? `FACES: ${customGlbMesh.faces.length.toLocaleString()}` : 'INTERACTIVE 360°';
-      if (modeEl) modeEl.textContent = 'SKETCHFAB 3D PBR';
+      if (modeEl) {
+        modeEl.textContent = '';
+        modeEl.hidden = true;
+      }
       return;
     }
 
@@ -1907,7 +1913,10 @@
     if (badgeTitleEl) badgeTitleEl.textContent = m.name;
     if (vertsEl) vertsEl.textContent = `VERTS: ${m.verts.length.toLocaleString()}`;
     if (facesEl) facesEl.textContent = `FACES: ${m.faces.length.toLocaleString()}`;
-    if (modeEl) modeEl.textContent = `SHADER: ${activeShader.toUpperCase()}`;
+    if (modeEl) {
+      modeEl.hidden = false;
+      modeEl.textContent = `SHADER: ${activeShader.toUpperCase()}`;
+    }
   }
 
   function setViewerMode(enableModelViewer) {
