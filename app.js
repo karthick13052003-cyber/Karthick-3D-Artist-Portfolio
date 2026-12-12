@@ -3,7 +3,7 @@
   const DATA = window.PORTFOLIO_DATA || {};
 
   const PROFILE_FALLBACKS = {
-    brandName: 'Drone Studio',
+    brandName: 'Dungeon 3D Studio',
     artistName: 'Karthick_MS',
     roleTag: '3D Generalist & 3D Artist',
     availabilityBadge: 'Classic Elegance • Open for 3D Commissions',
@@ -269,10 +269,24 @@
     if (submitBtn) submitBtn.disabled = true;
     try {
       const idbRecords = await idbGetAllGlb();
+      const usedModelPaths = new Set(
+        (state.showcaseModels || [])
+          .filter((m) => m.src && !idbRecords.some((r) => r.id === m.id && r.blob))
+          .map((m) => String(m.src).toLowerCase())
+      );
       for (const rec of idbRecords) {
         const targetModel = (state.showcaseModels || []).find((m) => m.id === rec.id);
         if (!targetModel || !rec.blob) continue;
-        const safeFile = (rec.filename || targetModel.filename || `${rec.id}.glb`).toLowerCase().replace(/[^a-z0-9._-]+/g, '-');
+        let safeFile = (rec.filename || targetModel.filename || `${rec.id}.glb`).toLowerCase().replace(/[^a-z0-9._-]+/g, '-');
+        if (usedModelPaths.has(`assets/models/${safeFile}`)) {
+          const titleSlug = (targetModel.title || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+          const extMatch = safeFile.match(/\.(glb|gltf)$/i);
+          const ext = extMatch ? extMatch[0].toLowerCase() : '.glb';
+          safeFile = titleSlug && !usedModelPaths.has(`assets/models/${titleSlug}${ext}`)
+            ? `${titleSlug}${ext}`
+            : `${safeFile.replace(/\.(glb|gltf)$/i, '')}-${String(rec.id).replace(/[^a-z0-9]/gi, '').slice(-6)}${ext}`;
+        }
+        usedModelPaths.add(`assets/models/${safeFile}`);
         publishStatusText.textContent = `Saving ${safeFile} to assets/models/...`;
         const upRes = await fetch(`/api/save-model?filename=${encodeURIComponent(safeFile)}`, {
           method: 'POST',
@@ -1524,10 +1538,26 @@
       hintEl.textContent = 'Could not load 3D mesh file — verify it is a self-contained .glb or embedded .gltf';
     }
   });
+  const DEFAULT_SHOWCASE_ORBIT = '-45deg 75deg auto';
   let autoRotate = true;
   let zoom = 1.05;
-  let rotX = 0.42;
-  let rotY = 0.65;
+  let rotX = 0.26;
+  let rotY = -Math.PI / 4;
+
+  function resetShowcaseCameraView(immediate = false) {
+    rotX = 0.26;
+    rotY = -Math.PI / 4;
+    zoom = 1.05;
+    if (modelViewer) {
+      modelViewer.resetTurntableRotation?.(0);
+      modelViewer.cameraTarget = 'auto auto auto';
+      modelViewer.cameraOrbit = DEFAULT_SHOWCASE_ORBIT;
+      modelViewer.fieldOfView = 'auto';
+      if (immediate) {
+        modelViewer.jumpCameraToGoal?.();
+      }
+    }
+  }
   let dragging = false;
   let lastX = 0;
   let lastY = 0;
@@ -1967,9 +1997,7 @@
       customGlbMesh = null;
 
       if (alreadyLoadedSame) {
-        modelViewer.cameraTarget = 'auto auto auto';
-        modelViewer.cameraOrbit = '38deg 74deg auto';
-        modelViewer.fieldOfView = 'auto';
+        resetShowcaseCameraView(true);
         if (hintEl) {
           hintEl.textContent = `${customItem.title} • Drag to rotate 360° • Alt + Left-Drag to rotate lighting`;
         }
@@ -1997,9 +2025,7 @@
         syncViewerPerformance();
         modelViewer.autoRotate = autoRotate;
         modelViewer.exposure = exposure;
-        modelViewer.cameraTarget = 'auto auto auto';
-        modelViewer.cameraOrbit = '38deg 74deg auto';
-        modelViewer.fieldOfView = 'auto';
+        resetShowcaseCameraView(false);
         modelViewer.setAttribute('src', srcUrl);
         setViewerMode(true);
         if (modelViewer.loaded && hintEl && state.activeShowcaseId === customItem.id) {
@@ -2397,7 +2423,7 @@
       const lastTwo = parts.slice(-2).join('_');
 
       // 1. Check explicit slot suffix at the end of the filename first (prevents e.g. Metal_BaseColor matching metallic)
-      if (/^(base_color|basecolor|base_col|albedo|diffuse|diff|color|col|bc|alb|d|c)$/.test(last) || /^(base_color|base_col)$/.test(lastTwo)) return 'albedo';
+      if (/^(base_color|basecolor|base_col|albedo|diffuse|diff|color|colour|col|bc|alb|d|c)$/.test(last) || /^(base_color|base_col)$/.test(lastTwo)) return 'albedo';
       if (/^(normal|norm|nrm|nor|normalgl|normaldx|nm|n)$/.test(last) || /^(normal_gl|normal_dx|normal_opengl|normal_directx)$/.test(lastTwo)) return 'normal';
       if (/^(height|bump|disp|displacement|bmp|hgt|h)$/.test(last)) return 'height';
       if (/^(glossiness|gloss|gls|g)$/.test(last)) return 'glossiness';
@@ -2419,8 +2445,20 @@
       if (/(opacity|transparency|cutout)/.test(stem)) return 'opacity';
       if (/(emissive|emission)/.test(stem)) return 'emissive';
       if (/(specular|reflection|curvature|cavity)/.test(stem)) return 'specular';
-      if (/(_col|_diff|_color)/.test(stem)) return 'albedo';
+      if (/(_col|_diff|_color|_colour)/.test(stem)) return 'albedo';
       return 'unclassified';
+    }
+
+    const GENERIC_TEX_DIR_RE = /^(textures?|tex|maps?|sourceimages|images?|img|assets?|materials?|mat|fbx|obj|glb|gltf|models?|pbr|1k|2k|4k|8k|ao|ambient_?occlusion|occlusion|roughness|metallic|metalness|normal|height|displacement|bump|albedo|base_?color|diffuse|opacity|alpha|emissive|specular|glossiness)$/;
+    function extractFolderPrefixKey(cleanPath) {
+      const segs = (cleanPath || '').split('/').slice(0, -1);
+      if (!segs.length) return '';
+      const texRootIdx = segs.findIndex((s) => /^(textures?|tex|maps?|sourceimages|images?)$/.test(s));
+      const relevant = texRootIdx >= 0 ? segs.slice(texRootIdx + 1) : segs;
+      const meaningful = relevant
+        .map((s) => splitCamelAndLower(s).replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, ''))
+        .filter((s) => s && !GENERIC_TEX_DIR_RE.test(s));
+      return meaningful.join('_');
     }
 
     function extractTexturePrefixKey(baseName) {
@@ -2432,9 +2470,23 @@
       return parts.join('_');
     }
 
+    const rawParentDirs = new Set(textureEntries.map((t) => t.path.split('/').slice(0, -1).join('/')));
+    const allowBareFolderKey = rawParentDirs.size > 1;
     textureEntries.forEach((t) => {
       t.slot = classifySlot(t.base);
-      t.prefixKey = extractTexturePrefixKey(t.base);
+      const basePrefix = extractTexturePrefixKey(t.base);
+      const hasTexRoot = /(^|\/)(textures?|tex|maps?|sourceimages|images?)\//i.test(t.path);
+      const fKey = (hasTexRoot || allowBareFolderKey) ? extractFolderPrefixKey(t.path) : '';
+      t.folderKey = fKey;
+      if (fKey) {
+        if (!basePrefix || basePrefix === t.slot || basePrefix === fKey) {
+          t.prefixKey = fKey;
+        } else {
+          t.prefixKey = `${fKey}_${basePrefix}`;
+        }
+      } else {
+        t.prefixKey = basePrefix;
+      }
     });
 
     const albedoCandidates = textureEntries.filter((t) => t.slot === 'albedo' || t.slot === 'unclassified');
@@ -2568,7 +2620,36 @@
       return null;
     }
 
-    function inspectOpacityMode(opacityTex) {
+    function analyzeOpacityStats(data) {
+      let minLuma = 255;
+      let maxLuma = 0;
+      let minAlpha = 255;
+      let maxAlpha = 0;
+      let alphaLowCount = 0;
+      const total = Math.max(1, data.length / 4);
+      for (let i = 0; i < data.length; i += 4) {
+        const luma = Math.round(0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2]);
+        const a = data[i + 3];
+        if (luma < minLuma) minLuma = luma;
+        if (luma > maxLuma) maxLuma = luma;
+        if (a < minAlpha) minAlpha = a;
+        if (a > maxAlpha) maxAlpha = a;
+        if (a < 245) alphaLowCount += 1;
+      }
+      const lumaHasMask = (maxLuma - minLuma) >= 20 && minLuma < 245;
+      const alphaHasMask = (alphaLowCount / total) > 0.008 && (maxAlpha - minAlpha) >= 20;
+      return { minLuma, maxLuma, minAlpha, maxAlpha, lumaHasMask, alphaHasMask, total };
+    }
+
+    function sampleOpacityByte(r, g, b, a, stats) {
+      const luma = Math.round(0.299 * r + 0.587 * g + 0.114 * b);
+      if (stats.lumaHasMask && stats.alphaHasMask) return Math.round((luma / 255) * a);
+      if (stats.lumaHasMask) return luma;
+      if (stats.alphaHasMask || stats.minAlpha < 245) return a;
+      return 255;
+    }
+
+    function inspectOpacityMode(opacityTex, albedoTex = null) {
       const img = opacityTex?.image;
       const w = img?.naturalWidth || img?.width;
       const h = img?.naturalHeight || img?.height;
@@ -2581,20 +2662,67 @@
       ctx2.imageSmoothingEnabled = false;
       ctx2.drawImage(img, 0, 0, sw, sh);
       const d = ctx2.getImageData(0, 0, sw, sh).data;
-      let hasAlphaChannel = false;
-      for (let i = 0; i < d.length; i += 4) {
-        if (d[i + 3] < 245) { hasAlphaChannel = true; break; }
+      const stats = analyzeOpacityStats(d);
+
+      let invertMask = false;
+      const aImg = albedoTex?.image;
+      const aw = aImg?.naturalWidth || aImg?.width;
+      const ah = aImg?.naturalHeight || aImg?.height;
+      if (aw && ah) {
+        const ac = document.createElement('canvas');
+        ac.width = sw; ac.height = sh;
+        const actx = ac.getContext('2d');
+        actx.imageSmoothingEnabled = false;
+        actx.drawImage(aImg, 0, 0, sw, sh);
+        const ad = actx.getImageData(0, 0, sw, sh).data;
+        let sameCount = 0;
+        let invertedCount = 0;
+        for (let i = 0; i < d.length; i += 4) {
+          const av = ad[i + 3];
+          const ov = sampleOpacityByte(d[i], d[i + 1], d[i + 2], d[i + 3], stats);
+          if ((av < 75 && ov > 180) || (av > 180 && ov < 75)) invertedCount += 1;
+          else if ((av < 75 && ov < 75) || (av > 180 && ov > 180)) sameCount += 1;
+        }
+        if (invertedCount > sameCount * 2 && invertedCount >= 16) {
+          invertMask = true;
+        }
       }
+
       let midtones = 0;
       let minVal = 255;
-      const total = sw * sh;
       for (let i = 0; i < d.length; i += 4) {
-        const v = hasAlphaChannel ? d[i + 3] : Math.round(0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]);
+        const rawV = sampleOpacityByte(d[i], d[i + 1], d[i + 2], d[i + 3], stats);
+        const v = invertMask ? (255 - rawV) : rawV;
         if (v < minVal) minVal = v;
-        if (v > 32 && v < 224) midtones += 1;
+        if (v > 36 && v < 220) midtones += 1;
       }
       if (minVal >= 245) return 'OPAQUE';
-      return (midtones / total) > 0.22 ? 'BLEND' : 'MASK';
+      return (midtones / stats.total) > 0.35 ? 'BLEND' : 'MASK';
+    }
+
+    function inspectTextureAlphaMode(tex) {
+      const img = tex?.image;
+      const w = img?.naturalWidth || img?.width;
+      const h = img?.naturalHeight || img?.height;
+      if (!w || !h) return 'OPAQUE';
+      const sw = Math.min(96, w);
+      const sh = Math.min(96, h);
+      const c = document.createElement('canvas');
+      c.width = sw; c.height = sh;
+      const ctx2 = c.getContext('2d');
+      ctx2.imageSmoothingEnabled = false;
+      ctx2.drawImage(img, 0, 0, sw, sh);
+      const d = ctx2.getImageData(0, 0, sw, sh).data;
+      let minA = 255;
+      let midtones = 0;
+      const total = sw * sh;
+      for (let i = 0; i < d.length; i += 4) {
+        const a = d[i + 3];
+        if (a < minA) minA = a;
+        if (a > 36 && a < 220) midtones += 1;
+      }
+      if (minA >= 245) return 'OPAQUE';
+      return (midtones / total) > 0.35 ? 'BLEND' : 'MASK';
     }
 
     // Convert a grayscale height map texture into a 1:1 unscaled tangent-space Normal Map for GLTF
@@ -2676,18 +2804,40 @@
       oc.width = w;
       oc.height = h;
       const octx = oc.getContext('2d');
-      octx.drawImage(oImg, 0, 0, w, h);
+      if (albedoTex && albedoTex.flipY !== opacityTex.flipY) {
+        octx.save();
+        octx.translate(0, h);
+        octx.scale(1, -1);
+        octx.drawImage(oImg, 0, 0, w, h);
+        octx.restore();
+      } else {
+        octx.drawImage(oImg, 0, 0, w, h);
+      }
 
       const rgba = ctx2.getImageData(0, 0, w, h);
       const mask = octx.getImageData(0, 0, w, h).data;
-      let useAlphaChannel = false;
-      for (let i = 0; i < mask.length; i += 4) {
-        if (mask[i + 3] < 245) { useAlphaChannel = true; break; }
+      const stats = analyzeOpacityStats(mask);
+
+      // Auto-detect Maya/Transparency-style inverted opacity maps when BaseColor already carries an alpha mask
+      let invertMask = false;
+      if (aImg) {
+        const stepBytes = Math.max(1, Math.floor((rgba.data.length / 4) / 8192)) * 4;
+        let sameCount = 0;
+        let invertedCount = 0;
+        for (let i = 0; i < rgba.data.length; i += stepBytes) {
+          const av = rgba.data[i + 3];
+          const ov = sampleOpacityByte(mask[i], mask[i + 1], mask[i + 2], mask[i + 3], stats);
+          if ((av < 75 && ov > 180) || (av > 180 && ov < 75)) invertedCount += 1;
+          else if ((av < 75 && ov < 75) || (av > 180 && ov > 180)) sameCount += 1;
+        }
+        if (invertedCount > sameCount * 2 && invertedCount >= 16) {
+          invertMask = true;
+        }
       }
+
       for (let i = 0; i < rgba.data.length; i += 4) {
-        rgba.data[i + 3] = useAlphaChannel
-          ? mask[i + 3]
-          : Math.round(0.299 * mask[i] + 0.587 * mask[i + 1] + 0.114 * mask[i + 2]);
+        const rawV = sampleOpacityByte(mask[i], mask[i + 1], mask[i + 2], mask[i + 3], stats);
+        rgba.data[i + 3] = invertMask ? Math.min(rgba.data[i + 3], 255 - rawV) : rawV;
       }
       ctx2.putImageData(rgba, 0, 0);
       const baked = new THREE.CanvasTexture(c);
@@ -2712,9 +2862,12 @@
         } else {
           texLoader.load(
             entry.url,
-            (loaded) => {
+            async (loaded) => {
               loaded.colorSpace = isSrgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
               loaded.flipY = true;
+              if (loaded.image && typeof loaded.image.decode === 'function') {
+                await loaded.image.decode().catch(() => {});
+              }
               loaded.needsUpdate = true;
               res(loaded);
             },
@@ -2807,11 +2960,23 @@
       }
     }
 
+    function isValidLoadedTex(tex) {
+      return Boolean(tex && (tex.isDataTexture ? tex.image?.data : tex.image && (tex.image.width > 0 || tex.image.naturalWidth > 0)));
+    }
+
+    const standaloneOpacityEntries = textureEntries.filter(
+      (t) => t.slot === 'opacity' && !t.folderKey && (!t.prefixKey || /^(opacity|alpha|transp|transparency|cutout|mask|op)$/.test(t.prefixKey))
+    );
+    const cutoutMatHintRe = /opacity|alpha|transp|glass|cutout|leaf|leaves|foliage|branch|plant|tree|flower|hair|fur|eyelash|brow|feather|lace|veil|curtain|cloth|fabric|net|mesh|grid|decal|window|trim|rattan|cane|wicker|bamboo|weave|woven|grill|grille|vent|screen|perforat/i;
+    const texturedMatCount = materialList.filter((m) => matAssignedGroup.has(m) || (isValidLoadedTex(m.map) && classifySlot(m.map.name || '') !== 'opacity')).length;
+
     const resolvedMapsByMat = new Map();
     await Promise.all(materialList.map(async (m) => {
       const grp = matAssignedGroup.get(m) || null;
       const matchHint = getMatchHintName(m);
-      const hasValidMap = Boolean(m.map && m.map.image && (m.map.image.width > 0 || m.map.image.naturalWidth > 0));
+      const mapIsMiswiredOpacity = Boolean(isValidLoadedTex(m.map) && m.map.name && classifySlot(m.map.name) === 'opacity');
+      const hasValidMap = Boolean(isValidLoadedTex(m.map) && !mapIsMiswiredOpacity);
+      const hasValidAlpha = isValidLoadedTex(m.alphaMap);
       const pickSlot = (slotTarget, fallbackAllow) => {
         if (grp) {
           if (grp.slots.has(slotTarget)) return grp.slots.get(slotTarget);
@@ -2825,18 +2990,36 @@
         }
         return findZipMapStrict(matchHint, slotTarget, fallbackAllow);
       };
+      let opacitySlot = !hasValidAlpha ? pickSlot('opacity', !isMultiMat) : null;
+      if (!hasValidAlpha && !opacitySlot && isMultiMat && standaloneOpacityEntries.length > 0) {
+        const wantsOpacity = Boolean(m.transparent) || (m.opacity !== undefined && m.opacity < 0.99) || Boolean(m.alphaMap) || cutoutMatHintRe.test(matchHint) || (texturedMatCount === 1 && (grp || hasValidMap));
+        if (wantsOpacity) {
+          opacitySlot = standaloneOpacityEntries[0];
+        }
+      }
       const [albedoTex, roughTex, glossTex, metalTex, normalTex, heightTex, aoTex, opacityTex, emissiveTex] = await Promise.all([
-        !hasValidMap ? loadTex(pickSlot('albedo', allowGlobalFallback), true) : null,
-        !m.roughnessMap ? loadTex(pickSlot('roughness', !isMultiMat), false) : null,
-        !m.roughnessMap ? loadTex(pickSlot('glossiness', !isMultiMat), false) : null,
-        !m.metalnessMap ? loadTex(pickSlot('metallic', !isMultiMat), false) : null,
-        !m.normalMap ? loadTex(pickSlot('normal', !isMultiMat), false) : null,
-        !m.normalMap ? loadTex(pickSlot('height', !isMultiMat), false) : null,
-        !m.aoMap ? loadTex(pickSlot('ao', !isMultiMat), false) : null,
-        !m.alphaMap ? loadTex(pickSlot('opacity', !isMultiMat), false) : null,
-        !m.emissiveMap ? loadTex(pickSlot('emissive', !isMultiMat), true) : null
+        !hasValidMap ? loadTex(pickSlot('albedo', allowGlobalFallback || mapIsMiswiredOpacity), true) : null,
+        !isValidLoadedTex(m.roughnessMap) ? loadTex(pickSlot('roughness', !isMultiMat), false) : null,
+        !isValidLoadedTex(m.roughnessMap) ? loadTex(pickSlot('glossiness', !isMultiMat), false) : null,
+        !isValidLoadedTex(m.metalnessMap) ? loadTex(pickSlot('metallic', !isMultiMat), false) : null,
+        !isValidLoadedTex(m.normalMap) ? loadTex(pickSlot('normal', !isMultiMat), false) : null,
+        !isValidLoadedTex(m.normalMap) ? loadTex(pickSlot('height', !isMultiMat), false) : null,
+        !isValidLoadedTex(m.aoMap) ? loadTex(pickSlot('ao', !isMultiMat), false) : null,
+        !hasValidAlpha ? loadTex(opacitySlot, false) : null,
+        !isValidLoadedTex(m.emissiveMap) ? loadTex(pickSlot('emissive', !isMultiMat), true) : null
       ]);
-      resolvedMapsByMat.set(m, { albedoTex, roughTex, glossTex, metalTex, normalTex, heightTex, aoTex, opacityTex, emissiveTex });
+      resolvedMapsByMat.set(m, {
+        albedoTex,
+        roughTex,
+        glossTex,
+        metalTex,
+        normalTex,
+        heightTex,
+        aoTex,
+        opacityTex: opacityTex || (mapIsMiswiredOpacity ? m.map : null),
+        emissiveTex,
+        mapIsMiswiredOpacity
+      });
     }));
 
     let packedTexCount = 0;
@@ -2848,7 +3031,8 @@
       const converted = mats.map((m) => {
         const extra = resolvedMapsByMat.get(m) || {};
         if (m.isMeshStandardMaterial && mainKind !== 'fbx') {
-          if (m.map) m.map = ensureExportableTexture(m.map, true);
+          if (extra.mapIsMiswiredOpacity && extra.albedoTex) m.map = extra.albedoTex;
+          else if (isValidLoadedTex(m.map)) m.map = ensureExportableTexture(m.map, true);
           else if (extra.albedoTex) m.map = extra.albedoTex;
           if (!m.normalMap && extra.normalTex) m.normalMap = extra.normalTex;
           if (!m.normalMap && extra.heightTex) m.normalMap = heightTexToNormalTex(extra.heightTex, 1.0);
@@ -2859,13 +3043,24 @@
           }
           if (!m.metalnessMap && extra.metalTex) { m.metalnessMap = extra.metalTex; m.metalness = 1.0; }
           if (!m.aoMap && extra.aoTex) m.aoMap = extra.aoTex;
-          if (extra.opacityTex) {
-            const mode = inspectOpacityMode(extra.opacityTex);
+          const gltfOpacitySrc = ensureExportableTexture((isValidLoadedTex(m.alphaMap) ? m.alphaMap : null) || extra.opacityTex, false);
+          if (gltfOpacitySrc) {
+            const mode = inspectOpacityMode(gltfOpacitySrc, m.map);
             if (mode !== 'OPAQUE') {
-              m.map = bakeOpacityIntoAlbedo(m.map, extra.opacityTex, m.color);
+              m.map = bakeOpacityIntoAlbedo(m.map, gltfOpacitySrc, m.color);
+              m.alphaMap = null;
+              if (m.map) m.color = new THREE.Color(0xffffff);
+              if (m.opacity !== undefined && m.opacity <= 0.05) m.opacity = 1.0;
               m.transparent = mode === 'BLEND';
               m.alphaTest = mode === 'MASK' ? 0.5 : 0.02;
-              if (mode === 'MASK') m.side = THREE.DoubleSide;
+              m.side = THREE.DoubleSide;
+            }
+          } else if (isValidLoadedTex(m.map)) {
+            const builtInMode = inspectTextureAlphaMode(m.map);
+            if (builtInMode !== 'OPAQUE') {
+              m.transparent = builtInMode === 'BLEND';
+              m.alphaTest = builtInMode === 'MASK' ? 0.5 : 0.02;
+              m.side = THREE.DoubleSide;
             }
           }
           if (!m.emissiveMap && extra.emissiveTex) m.emissiveMap = extra.emissiveTex;
@@ -2878,16 +3073,21 @@
           return m;
         }
 
-        const existingValidMap = (m.map && m.map.image && (m.map.image.width > 0 || m.map.image.naturalWidth > 0))
+        const existingValidMap = (!extra.mapIsMiswiredOpacity && isValidLoadedTex(m.map))
           ? ensureExportableTexture(m.map, true)
           : null;
         let finalMap = existingValidMap || extra.albedoTex || null;
-        const opacitySource = ensureExportableTexture(m.alphaMap || extra.opacityTex, false);
+        const opacitySource = ensureExportableTexture((isValidLoadedTex(m.alphaMap) ? m.alphaMap : null) || extra.opacityTex, false);
         let opacityMode = null;
         if (opacitySource) {
-          opacityMode = inspectOpacityMode(opacitySource);
+          opacityMode = inspectOpacityMode(opacitySource, finalMap);
           if (opacityMode !== 'OPAQUE') {
             finalMap = bakeOpacityIntoAlbedo(finalMap, opacitySource, m.color);
+          }
+        } else if (finalMap) {
+          const builtInMode = inspectTextureAlphaMode(finalMap);
+          if (builtInMode !== 'OPAQUE') {
+            opacityMode = builtInMode;
           }
         }
 
@@ -2925,11 +3125,14 @@
           : Math.max(0.0, Math.min(1.0, 1.0 - Math.sqrt(Math.max(0, rawShininess) / 100)));
         const matOpacity = m.opacity !== undefined ? m.opacity : 1;
         // Solid materials must stay OPAQUE (no Z-sort collapse); cutouts use alphaMode MASK; only genuine midtone glass uses BLEND
-        const hasActiveOpacity = opacitySource && opacityMode && opacityMode !== 'OPAQUE';
-        const useBlend = hasActiveOpacity ? (opacityMode === 'BLEND') : (Boolean(m.transparent) && matOpacity < 0.99);
+        const hasActiveOpacity = Boolean(opacityMode && opacityMode !== 'OPAQUE');
+        const finalMatOpacity = (hasActiveOpacity && matOpacity <= 0.05) ? 1.0 : matOpacity;
+        const isGlassHint = /glass|crystal|lens|window|visor|bottle|acrylic|clear|mirror/i.test(`${m.name || ''} ${(matToMeshNames.get(m) || []).join(' ')}`);
+        const useBlend = hasActiveOpacity ? (opacityMode === 'BLEND') : ((Boolean(m.transparent) && matOpacity < 0.99) || (isGlassHint && matOpacity < 0.99));
         const useAlphaTest = hasActiveOpacity && opacityMode === 'MASK' ? 0.5 : (useBlend ? 0.02 : 0);
+        const usePhysicalGlass = (opacityMode === 'BLEND' || (isGlassHint && useBlend));
 
-        const std = new THREE.MeshStandardMaterial({
+        const commonParams = {
           name: m.name || 'PBR_Material',
           color: baseCol,
           map: finalMap,
@@ -2940,15 +3143,26 @@
           emissiveMap: finalEmissiveMap,
           transparent: useBlend,
           alphaTest: useAlphaTest,
-          opacity: matOpacity,
-          side: opacityMode === 'MASK' ? THREE.DoubleSide : (m.side !== undefined ? m.side : THREE.FrontSide),
+          opacity: finalMatOpacity,
+          side: (hasActiveOpacity || useBlend) ? THREE.DoubleSide : (m.side !== undefined ? m.side : THREE.FrontSide),
           roughnessMap: finalRoughMap,
           metalnessMap: finalMetalMap,
-          roughness: finalRoughMap ? 1.0 : defaultRoughness,
+          roughness: finalRoughMap ? 1.0 : (usePhysicalGlass ? Math.min(defaultRoughness, 0.12) : defaultRoughness),
           metalness: finalMetalMap ? 1.0 : (m.metalness !== undefined ? m.metalness : 0.0),
           vertexColors: Boolean(m.vertexColors && child.geometry?.attributes?.color)
-        });
-        return std;
+        };
+        if (usePhysicalGlass) {
+          return new THREE.MeshPhysicalMaterial({
+            ...commonParams,
+            ior: 1.5,
+            reflectivity: 0.95,
+            specularIntensity: 1.0,
+            clearcoat: isGlassHint ? 0.65 : 0.25,
+            clearcoatRoughness: 0.08,
+            envMapIntensity: 1.35
+          });
+        }
+        return new THREE.MeshStandardMaterial(commonParams);
       });
       child.material = Array.isArray(child.material) ? converted : converted[0];
     });
@@ -3400,13 +3614,7 @@
   });
 
   document.getElementById('resetCameraBtn').addEventListener('click', () => {
-    rotX = 0.42;
-    rotY = 0.65;
-    zoom = 1.05;
-    if (useModelViewer && modelViewer) {
-      modelViewer.cameraOrbit = '38deg 74deg auto';
-      modelViewer.fieldOfView = 'auto';
-    }
+    resetShowcaseCameraView(true);
   });
 
   document.getElementById('fullscreenViewportBtn').addEventListener('click', () => {

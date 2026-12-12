@@ -22,7 +22,7 @@ window.PORTFOLIO_DATA = {
     "type": "image/jpeg",
     "dataUrl": "assets/karthick-resume.jpg"
   },
-  "activeShowcaseId": "glb-1797080700938",
+  "activeShowcaseId": "glb-1797100998662",
   "activeHdri": "studio",
   "hiddenBuiltinModels": [
     "drone",
@@ -31,6 +31,12 @@ window.PORTFOLIO_DATA = {
     "monolith"
   ],
   "showcaseModels": [
+    {
+      "id": "glb-1797100998662",
+      "title": "TV Stand",
+      "filename": "tv-stand.glb",
+      "src": "assets/models/tv-stand.glb"
+    },
     {
       "id": "glb-1797080700938",
       "title": "Star wars",
